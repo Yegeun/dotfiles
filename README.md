@@ -29,6 +29,16 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 2. Open tmux → `` ` + I `` to install plugins
 3. Open nvim → plugins auto-install
 
+## Claude Code
+
+`./setup-claude.sh` symlinks the global `CLAUDE.md`, every skill under `claude/skills/` and every hook under `claude/hooks/`, and registers the hooks in `~/.claude/settings.json`.
+
+| Thing | What it does |
+|-------|--------------|
+| `/boris` | Boris Cherny's Claude Code tips, pinned here. `claude/skills/boris/update.sh` fetches a newer version as a git diff to read before committing |
+| `/prompt-review` | Reads `~/.claude/history.jsonl` and reports which prompting habits to change, with your own prompts rewritten. `--days 30` or `--project <path>` narrows it |
+| Prompt coach hook | Every 4th real prompt, Claude ends its reply with one tip on the last 4 prompts. `echo 8 > ~/.claude/prompt-coach/every` changes the cadence; `touch ~/.claude/prompt-coach/off` pauses it, `rm` resumes |
+
 ## Documentation
 
 | Doc | Contents |

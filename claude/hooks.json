@@ -1,0 +1,14 @@
+{
+  "UserPromptSubmit": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/.claude/hooks/prompt-coach.sh\"",
+          "timeout": 10,
+          "statusMessage": "Prompt coach"
+        }
+      ]
+    }
+  ]
+}
