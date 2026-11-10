@@ -7,6 +7,8 @@ description: Drive App Store Connect in the owner's Chrome for an iOS submission
 
 Learned on the first Weightlifting Analytics submission (Nov 2026): 13 subscriptions in three groups, 4 consumables, the privacy label, the age rating and a full version page were set up by the agent in Chrome, with the owner signed in. This is what worked, what failed, and the order to do it in. App identifiers, copy and review notes for that app live in the repo's `docs/app-store.md`; the rejection-risk audit is the `app-store-review` skill.
 
+**Prices come from one file.** For that app, `docs/pricing.md` is the only place a price is written, and its "In the shops" table is the product table: every App Store product id and its UK price, next to the matching Stripe key. Read prices from there, never from memory or from this skill. A price change never starts in App Store Connect: it starts in that file with the repo's `pricing` skill (`bun run pricing:sync` updates the website and the phone and prints the exact products to change here), and this skill is its last step. After changing anything here, check each product against that table.
+
 ## 1. Before touching the browser
 
 - **Chrome only.** Safari cannot be driven. Load the tools in ONE call:
@@ -47,13 +49,14 @@ Path: the app → Monetization → Subscriptions.
    - **App Store Localization** → "+" → English (U.K.) → Display Name (30 chars) and Description (45 chars) → Save in the dialog, THEN the page Save (second click).
    - **Review Information**: screenshot and notes come later, from the real build; "Missing Metadata" until then is fine.
 4. **Group ranking** (group page → the Subscriptions list → Edit levels): a drag editor. Dropping a row ON another row merges them onto one level; dropping in the GAP between blocks creates a new level. Move one row at a time, zoom, screenshot, then Save. Monthly and yearly of one plan share a level; the dearest plan is level 1.
+6. **Changing a price later**: the subscription → Subscription Prices → View all Subscription Pricing → Starting Price → Edit Price → base country United Kingdom. Apple asks whether existing subscribers keep their price or move to the new one: that is the owner's answer, ask. A subscription no longer sold: Availability → Remove from Sale (existing subscribers keep renewing until they cancel), and never attach it to a version.
 5. **Group display name**: the group's App Store Localization → English (U.K.) → the name users see in Settings.
 
 Each subscription takes about 4 minutes once the rhythm is there; a batch of 13 is a 60 to 90 minute drive.
 
 ## 4. Consumables and stray drafts
 
-Monetization → In-App Purchases → "+" → type via the JS select (`CONSUMABLE`) → Reference Name, Product ID → Create → Availability, Price (one-time price picker, same ceiling logic), Localization as above. A draft that was never submitted has **Delete** at the bottom of its page (used for a stray "Program1"). A product id, once used, is gone for good even after deletion.
+Monetization → In-App Purchases → "+" → type via the JS select (`CONSUMABLE`) → Reference Name, Product ID → Create → Availability, Price (one-time price picker, same ceiling logic), Localization as above. A draft that was never submitted has **Delete** at the bottom of its page (used for a stray "Program1"). A product id, once used, is gone for good even after deletion. Where the product id carries the price (`program.t499`, `tip.t999`), a new price is a NEW product: make it, then remove the old one from sale.
 
 ## 5. App Privacy (the label)
 
