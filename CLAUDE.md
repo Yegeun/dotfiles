@@ -15,7 +15,7 @@ Personal macOS dev environment config. Not an app — no build, no tests, no dep
 | `zshrc`, `p10k.zsh` | Zsh (oh-my-zsh) + Powerlevel10k, symlinked via `setup-zsh.sh` |
 | `nvim/` | Neovim config (lazy.nvim), symlinked via `setup-nvim.sh` |
 | `herdr/`, `herdr-sessionizer` | Herdr (the terminal multiplexer; tmux is gone) config, via `setup-herdr.sh`, linked to `~/.config/herdr/config.toml`. `herdr-sessionizer` is the project picker behind the `t` alias and prefix `f`, run from its `~/dotfiles` path. `nvim/lua/plugins/herdr-runner.lua` sends `<leader>r` / `<leader>ta` to the Herdr pane below. Human guide: `herdr/README.md` |
-| `.env`, `.env.example` | Keys for this machine. `zshrc` exports every name in `.env`; it is ignored by git and must never be committed. `.env.example` lists the names only |
+| `.env`, `.env.example` | Keys for this machine, read from the file by the tool that needs one (`yve`). Never export them from `zshrc`: every program a shell starts could then read them. `.env` is ignored by git and must never be committed; `.env.example` lists the names only |
 | `setup-video.sh` | The `video` component: ffmpeg, yt-dlp, Rust, Handy, and the `audio-offset` and `yve` tools. The editing workspace is a private repo, so it is found by a `Developer/*` search and never named or cloned here |
 | `kitty/` | Terminal config (`kitty.conf` + the Catppuccin Macchiato palette it `include`s), via `setup-kitty.sh`. `term` is pinned to `xterm-256color` rather than kitty's `xterm-kitty` default, because ssh hosts without kitty's terminfo need a name they know |
 | `lazygit-config.yml` | via `setup-lazygit.sh` |

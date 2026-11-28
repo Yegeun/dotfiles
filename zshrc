@@ -49,8 +49,3 @@ export PATH="$HOME/.local/bin:$PATH"
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-
-# Keys for this machine (~/dotfiles/.env, never committed). Every name in it is exported.
-if [[ -f "${HOME}/dotfiles/.env" ]]; then
-  set -a; source "${HOME}/dotfiles/.env"; set +a
-fi
