@@ -37,6 +37,7 @@ done | sort -u > "$tmpfile"
 echo "dotfiles" >> "$tmpfile"
 
 # Capture both query and selection from fzf, showing only folder names
+# shellcheck disable=SC2016  # the preview is fzf's to expand, once per row
 fzf_output=$(cat "$tmpfile" | $FZF \
     --print-query \
     --reverse \
@@ -61,8 +62,6 @@ rm -f "$tmpfile"
 
 query=$(echo "$fzf_output" | head -n1)
 selected_name=$(echo "$fzf_output" | tail -n1)
-
-new_folder_created=false
 uv_project=false
 uv_tdd_project=false
 
@@ -74,7 +73,6 @@ if [[ $query == uvtddnew:* ]]; then
 
     if [[ ! -d $selected ]]; then
         mkdir -p "$selected"
-        new_folder_created=true
         uv_tdd_project=true
     fi
 # Check if query starts with "uvnew:" to create a new Python project
@@ -85,7 +83,6 @@ elif [[ $query == uvnew:* ]]; then
 
     if [[ ! -d $selected ]]; then
         mkdir -p "$selected"
-        new_folder_created=true
         uv_project=true
     fi
 # Check if query starts with "new:" to create a new folder
@@ -96,7 +93,6 @@ elif [[ $query == new:* ]]; then
 
     if [[ ! -d $selected ]]; then
         mkdir -p "$selected"
-        new_folder_created=true
     fi
 # Map the selected entry ($HOME-relative) back to a full path
 elif [[ -n $selected_name ]] && [[ -d "$HOME/$selected_name" ]]; then
@@ -110,7 +106,6 @@ if [[ -z $selected ]] && [[ -n $query ]]; then
     selected="$HOME/Developer/$query"
     if [[ ! -d $selected ]]; then
         mkdir -p "$selected"
-        new_folder_created=true
     fi
 fi
 

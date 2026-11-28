@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Get the directory where this script is located
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +10,7 @@ echo "Setting up morning routines..."
 failed=0
 
 # Stdin stays free on fd 0: git and ssh read it and would swallow the list.
-while IFS='|' read -r label folders script args log what <&3; do
+while IFS='|' read -r label folders script args _ _ <&3; do
     case "$label" in ''|'#'*) continue ;; esac
 
     if ! repo="$(find_repo "$folders" "$script")"; then
@@ -25,6 +26,7 @@ while IFS='|' read -r label folders script args log what <&3; do
     fi
 
     # args is one word or none, so it is left unquoted
+    # shellcheck disable=SC2086
     if ! (cd "$repo" && bash "$script" $args); then
         echo "  ❌ ${label} did not install"
         failed=1

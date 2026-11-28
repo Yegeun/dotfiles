@@ -6,12 +6,15 @@ set -e
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES_DIR"
 
+# Every commit in this repo runs ./check.sh first.
+git config core.hooksPath .githooks
+
 # -----------------------------------------------------------------------------
 # Components
 # -----------------------------------------------------------------------------
 # Each component is "name|description|needs_brew"
 COMPONENTS=(
-    "core|Core CLI tools (git, node, uv, fzf, asdf)|1"
+    "core|Core CLI tools (git, node, uv, fzf, asdf, jq, shellcheck)|1"
     "zsh|Oh My Zsh + Powerlevel10k + ~/.zshrc|0"
     "font|MesloLGS Nerd Font|1"
     "nvim|Neovim + ~/.config/nvim|0"
@@ -178,6 +181,7 @@ if [ $NEEDS_BREW -eq 1 ]; then
 
         # Add Homebrew to PATH for Apple Silicon Macs
         if [[ $(uname -m) == "arm64" ]]; then
+            # shellcheck disable=SC2016  # written to .zprofile as text, expanded at login
             echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
             eval "$(/opt/homebrew/bin/brew shellenv)"
         fi
@@ -203,7 +207,7 @@ brew_install_tool() {
 # -----------------------------------------------------------------------------
 if wants core; then
     echo "🛠️  Installing core tools..."
-    for tool in git node uv fzf asdf; do
+    for tool in git node uv fzf asdf jq shellcheck; do
         brew_install_tool "$tool"
     done
     echo "✓ Core tools ready"
@@ -238,7 +242,7 @@ if wants zsh; then
 
     if [ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k" ]; then
         echo "⚡ Installing Powerlevel10k theme..."
-        git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k
+        git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
         echo "✓ Powerlevel10k installed"
     else
         echo "✓ Powerlevel10k already installed"

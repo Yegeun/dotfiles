@@ -1,6 +1,6 @@
 # CLAUDE.md — dotfiles
 
-Personal macOS dev environment config. Not an app — no build, no tests, no dependencies to install for "the project" itself; running code here means shell scripts that symlink config into `$HOME`.
+Personal macOS dev environment config. Not an app: running code here means shell scripts that symlink config into `$HOME`, plus one small Rust crate (`claude/tools`). `./check.sh` checks both.
 
 ## What this repo is
 
@@ -12,6 +12,8 @@ Personal macOS dev environment config. Not an app — no build, no tests, no dep
 |---|---|
 | `install-all-and-symlink.sh` | Setup entry point — component picker (interactive by default; `--all` / `--only a,b` / `--skip a,b` / `--list`). Each component installs its binaries and runs its `setup-*.sh`. Homebrew is only installed if a selected component needs it. Add a new component to the `COMPONENTS` array + its own `if wants <name>` block. |
 | `setup-*.sh` | Per-tool setup — each `mkdir -p`s the real config dir and `ln -sf`s from this repo into it |
+| `update.sh` | Pulls, upgrades Homebrew packages and re-runs the setup scripts. It has its own list of them, so a new `setup-*.sh` needs a line here as well as in the installer |
+| `check.sh`, `.githooks/pre-commit` | shellcheck over every tracked shell script, then `cargo fmt`, clippy (pedantic) and the tests for `claude/tools`. Runs before every commit once `core.hooksPath` is `.githooks`, which the installer and `update.sh` both set |
 | `zshrc`, `p10k.zsh` | Zsh (oh-my-zsh) + Powerlevel10k, symlinked via `setup-zsh.sh` |
 | `nvim/` | Neovim config (lazy.nvim), symlinked via `setup-nvim.sh` |
 | `herdr/`, `herdr-sessionizer` | Herdr (the terminal multiplexer; tmux is gone) config, via `setup-herdr.sh`, linked to `~/.config/herdr/config.toml`. `herdr-sessionizer` is the project picker behind the `t` alias and prefix `f`, run from its `~/dotfiles` path. `nvim/lua/plugins/herdr-runner.lua` sends `<leader>r` / `<leader>ta` to the Herdr pane below. Human guide: `herdr/README.md` |
