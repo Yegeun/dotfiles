@@ -24,9 +24,10 @@ source /opt/homebrew/opt/fzf/shell/completion.zsh
 # aliases
 alias zshconfig="nvim ~/.zshrc"
 alias lg="lazygit"
-alias t="$HOME/dotfiles/tmux-sessionizer"
+alias t="$HOME/dotfiles/herdr-sessionizer"   # pick a project, open its Herdr workspace
+alias tt="$HOME/dotfiles/tmux-sessionizer"   # the tmux one, kept for ssh boxes without Herdr
 alias routines="$HOME/dotfiles/routines/status"
-alias ta="tmux attach"
+alias ta="herdr"   # attach to the running Herdr session, or start it
 alias tn="tmux new-session"
 alias updatenotes='cd ~/Vault/cs-notes && git pull && git add . && git commit -m "$(date +%Y-%m-%d)" && git push'
 

@@ -1,0 +1,65 @@
+# Herdr: the tmux.conf preferences carried over. Linked to ~/.config/herdr/config.toml by setup-herdr.sh.
+onboarding = false
+
+[theme]
+name = "catppuccin"
+
+[keys]
+prefix = "backtick"
+# tmux: `|` and `-` split, new panes keep the current directory (Herdr's default).
+split_vertical = "prefix+|"
+split_horizontal = "prefix+minus"
+# tmux: prefix+r renamed the window. Resize mode moves to the key rename had.
+rename_tab = "prefix+r"
+resize_mode = "prefix+shift+t"
+
+# tmux: prefix+f opened the sessionizer.
+[[keys.command]]
+key = "prefix+f"
+type = "popup"
+command = "~/dotfiles/herdr-sessionizer"
+width = "80%"
+height = "70%"
+
+# tmux: Ctrl+h/j/k/l moved between panes and Neovim splits (vim-tmux-navigator).
+# Needs the plugin first: herdr plugin install aimdevlee/herdr-nvim-nav --ref ec047fd6d8d0269d54a34e9405af28d8aad4c8f0
+# Then uncomment these four and run: herdr server reload-config
+# [[keys.command]]
+# key = "ctrl+h"
+# type = "plugin_action"
+# command = "herdr-nvim-nav.left"
+# [[keys.command]]
+# key = "ctrl+j"
+# type = "plugin_action"
+# command = "herdr-nvim-nav.down"
+# [[keys.command]]
+# key = "ctrl+k"
+# type = "plugin_action"
+# command = "herdr-nvim-nav.up"
+# [[keys.command]]
+# key = "ctrl+l"
+# type = "plugin_action"
+# command = "herdr-nvim-nav.right"
+
+[ui]
+tab_bar_position = "top"
+tab_bar_right = [{ type = "zoom" }, { type = "datetime", format = "%a %b %d  %H:%M" }]
+accent = "magenta"
+
+# A desktop notification and a sound when an agent finishes or needs me.
+[ui.toast]
+delivery = "system"
+
+[ui.sound]
+enabled = true
+
+[session]
+resume_agents_on_restore = true
+
+[experimental]
+# tmux-resurrect / continuum: keep pane history across a restart.
+pane_history = true
+
+[advanced]
+# tmux history-limit was 1,000,000 lines.
+scrollback_limit_bytes = 50000000

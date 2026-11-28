@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+
+# Herdr twin of tmux-sessionizer: pick a project folder, open or focus its workspace.
+# The picker above the hand-off is the same code; only the hand-off differs.
+FZF=$(command -v fzf)
+HERDR=$(command -v herdr)
+
+# Roots to scan. Missing ones are skipped, so the same script works on any machine.
+search_roots=(
+    "$HOME/Developer"
+    "$HOME/Vault"
+    "$HOME/vault"
+    "$HOME/Documents/Vault"
+    "$HOME/Obsidian"
+)
+
+# Create a temporary file to store directory mappings ($HOME-relative paths)
+tmpfile=$(mktemp)
+seen=""
+for root in "${search_roots[@]}"; do
+    [[ -d $root ]] || continue
+
+    # Key on device:inode so ~/Vault and ~/vault (case-insensitive FS,
+    # where pwd -P keeps whatever casing you typed) aren't listed twice.
+    real_root=$(cd "$root" 2>/dev/null && pwd -P) || continue
+    root_id=$(stat -f '%d:%i' "$real_root" 2>/dev/null || stat -c '%d:%i' "$real_root" 2>/dev/null)
+    [[ -n $root_id ]] || root_id="$real_root"
+    case ":$seen:" in
+        *":$root_id:"*) continue ;;
+    esac
+    seen="$seen:$root_id"
+
+    find "$real_root" -mindepth 1 -maxdepth 1 -type d ! -name '.*' 2>/dev/null |
+        while IFS= read -r dir; do
+            printf '%s\n' "${dir#"$HOME"/}"
+        done
+done | sort -u > "$tmpfile"
+echo "dotfiles" >> "$tmpfile"
+
+# Capture both query and selection from fzf, showing only folder names
+fzf_output=$(cat "$tmpfile" | $FZF \
+    --print-query \
+    --reverse \
+    --height 90% \
+    --border rounded \
+    --prompt "  " \
+    --pointer " " \
+    --marker "✓ " \
+    --header "SESSION MANAGER" \
+    --color "pointer:9,spinner:92,marker:46,fg:7,bg:-1,hl:4,fg+:15,bg+:0,hl+:12,info:8,prompt:4,border:8" \
+    --preview 'target=$HOME/{}
+               if [[ -d "$target" ]]; then
+                   ls -la --color=always "$target" 2>/dev/null || ls -laG "$target"
+               else
+                   echo "New directory will be created at:"
+                   echo "  ~/Developer/"{}
+               fi' \
+    --preview-window 'right:55%:border-rounded' \
+    --bind 'ctrl-u:preview-page-up,ctrl-d:preview-page-down,?:toggle-preview')
+
+rm -f "$tmpfile"
+
+query=$(echo "$fzf_output" | head -n1)
+selected_name=$(echo "$fzf_output" | tail -n1)
+
+new_folder_created=false
+uv_project=false
+uv_tdd_project=false
+
+# Check if query starts with "uvtddnew:" to create a TDD Python project
+if [[ $query == uvtddnew:* ]]; then
+    folder_name="${query#uvtddnew:}"
+    folder_name=$(echo "$folder_name" | xargs)
+    selected="$HOME/Developer/$folder_name"
+
+    if [[ ! -d $selected ]]; then
+        mkdir -p "$selected"
+        new_folder_created=true
+        uv_tdd_project=true
+    fi
+# Check if query starts with "uvnew:" to create a new Python project
+elif [[ $query == uvnew:* ]]; then
+    folder_name="${query#uvnew:}"
+    folder_name=$(echo "$folder_name" | xargs)
+    selected="$HOME/Developer/$folder_name"
+
+    if [[ ! -d $selected ]]; then
+        mkdir -p "$selected"
+        new_folder_created=true
+        uv_project=true
+    fi
+# Check if query starts with "new:" to create a new folder
+elif [[ $query == new:* ]]; then
+    folder_name="${query#new:}"
+    folder_name=$(echo "$folder_name" | xargs)
+    selected="$HOME/Developer/$folder_name"
+
+    if [[ ! -d $selected ]]; then
+        mkdir -p "$selected"
+        new_folder_created=true
+    fi
+# Map the selected entry ($HOME-relative) back to a full path
+elif [[ -n $selected_name ]] && [[ -d "$HOME/$selected_name" ]]; then
+    selected="$HOME/$selected_name"
+else
+    selected=""
+fi
+
+# If no selection but we have a query, use the query
+if [[ -z $selected ]] && [[ -n $query ]]; then
+    selected="$HOME/Developer/$query"
+    if [[ ! -d $selected ]]; then
+        mkdir -p "$selected"
+        new_folder_created=true
+    fi
+fi
+
+# Nothing chosen: just open Herdr.
+if [[ -z $selected ]]; then
+    [[ -z $HERDR_PANE_ID ]] && exec "$HERDR"
+    exit 0
+fi
+
+# Scaffolding runs here, before the workspace opens on the folder.
+if [[ $uv_project == true ]]; then
+    (cd "$selected" && uv init)
+fi
+if [[ $uv_tdd_project == true ]]; then
+    project_name=$(basename "$selected" | tr '-' '_')
+    mkdir -p "$selected/src/$project_name" "$selected/tests"
+    : > "$selected/src/$project_name/__init__.py"
+    : > "$selected/tests/__init__.py"
+    printf 'def add(a, b):\n    return a + b\n' > "$selected/src/$project_name/main.py"
+    printf 'import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).parent / "src"))\n' > "$selected/conftest.py"
+    printf 'from %s.main import add\n\ndef test_add():\n    assert add(1, 2) == 3\n' "$project_name" > "$selected/tests/test_main.py"
+    (cd "$selected" && uv init && uv add --dev pytest && rm -f hello.py main.py)
+fi
+
+label=$(basename "$selected")
+
+# No server yet: the first workspace opens where Herdr starts.
+if ! "$HERDR" workspace list >/dev/null 2>&1; then
+    cd "$selected" && exec "$HERDR"
+fi
+
+existing=$("$HERDR" workspace list | python3 -c '
+import json, sys
+for w in json.load(sys.stdin)["result"]["workspaces"]:
+    if w["label"] == sys.argv[1]:
+        print(w["workspace_id"]); break' "$label")
+
+if [[ -n $existing ]]; then
+    "$HERDR" workspace focus "$existing" >/dev/null
+else
+    "$HERDR" workspace create --cwd "$selected" --label "$label" --focus >/dev/null
+fi
+
+# Run from a plain shell rather than from inside Herdr: attach.
+[[ -z $HERDR_PANE_ID ]] && exec "$HERDR"
+exit 0

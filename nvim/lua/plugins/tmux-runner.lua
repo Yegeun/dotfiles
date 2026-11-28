@@ -50,6 +50,39 @@ vim.api.nvim_create_autocmd("BufDelete", {
   end,
 })
 
+-- Run a command in the pane below this one, making that pane first if there is none.
+-- Herdr when Neovim is inside it, tmux otherwise.
+local function send_to_pane_below(cmd, dir)
+  if os.getenv("HERDR_PANE_ID") then
+    local herdr = os.getenv("HERDR_BIN_PATH") or "herdr"
+    local function call(args)
+      local ok, reply = pcall(vim.json.decode, vim.fn.system(vim.list_extend({ herdr, "pane" }, args)))
+      return ok and reply.result or nil
+    end
+    local found = call({ "neighbor", "--current", "--direction", "down" })
+    local below = found and found.neighbor and found.neighbor.neighbor_pane_id
+    if not below then
+      local made = call({ "split", "--current", "--direction", "down", "--cwd", dir })
+      below = made and made.pane and made.pane.pane_id
+    end
+    if not below then
+      vim.notify("Herdr gave no pane to run in", vim.log.levels.ERROR)
+      return
+    end
+    vim.fn.system({ herdr, "pane", "run", below, cmd })
+    return
+  end
+
+  if not os.getenv("TMUX") then
+    vim.notify("Not in a Herdr or tmux session!", vim.log.levels.ERROR)
+    return
+  end
+  if tonumber(vim.fn.system("tmux list-panes | wc -l")) == 1 then
+    vim.fn.system(string.format("tmux split-window -v -c '%s'", dir))
+  end
+  vim.fn.system(string.format("tmux send-keys -t {down-of} '%s' Enter", cmd))
+end
+
 -- Function to run current file in adjacent tmux pane
 local function run_in_tmux()
   -- Save the file first before running
@@ -76,25 +109,7 @@ local function run_in_tmux()
   -- Confirm we recognized the filetype
   vim.notify("Detected " .. filetype .. " file, running...", vim.log.levels.INFO)
 
-  -- Check if we're in a tmux session
-  local in_tmux = os.getenv("TMUX")
-  if not in_tmux then
-    vim.notify("Not in a tmux session!", vim.log.levels.ERROR)
-    return
-  end
-
-  -- Get the number of panes
-  local pane_count = vim.fn.system("tmux list-panes | wc -l")
-  pane_count = tonumber(pane_count)
-
-  -- If only one pane, create a vertical split below
-  if pane_count == 1 then
-    vim.fn.system(string.format("tmux split-window -v -c '%s'", file_dir))
-  end
-
-  -- Send the command to the pane below
-  local tmux_cmd = string.format("tmux send-keys -t {down-of} '%s' Enter", cmd)
-  vim.fn.system(tmux_cmd)
+  send_to_pane_below(cmd, file_dir)
 end
 
 -- Function to run tests in adjacent tmux pane
@@ -128,35 +143,17 @@ local function run_tests_in_tmux()
   -- Confirm we recognized the filetype
   vim.notify("Running " .. filetype .. " tests...", vim.log.levels.INFO)
 
-  -- Check if we're in a tmux session
-  local in_tmux = os.getenv("TMUX")
-  if not in_tmux then
-    vim.notify("Not in a tmux session!", vim.log.levels.ERROR)
-    return
-  end
-
-  -- Get the number of panes
-  local pane_count = vim.fn.system("tmux list-panes | wc -l")
-  pane_count = tonumber(pane_count)
-
-  -- If only one pane, create a vertical split below
-  if pane_count == 1 then
-    vim.fn.system(string.format("tmux split-window -v -c '%s'", project_root))
-  end
-
-  -- Send the command to the pane below
-  local tmux_cmd = string.format("tmux send-keys -t {down-of} '%s' Enter", cmd)
-  vim.fn.system(tmux_cmd)
+  send_to_pane_below(cmd, project_root)
 end
 
 -- Keybindings
 vim.keymap.set('n', '<leader>r', run_in_tmux, {
-  desc = 'Run file in tmux pane (Python with uv, Rust with cargo)',
+  desc = 'Run file in the pane below (Python with uv, Rust with cargo)',
   silent = true
 })
 
 vim.keymap.set('n', '<leader>ta', run_tests_in_tmux, {
-  desc = 'Run tests in tmux pane',
+  desc = 'Run tests in the pane below',
   silent = true
 })
 

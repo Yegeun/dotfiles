@@ -288,6 +288,7 @@ if wants tmux; then
     echo ""
 
     bash setup-tmux.sh
+    bash setup-herdr.sh
     echo ""
 fi
 

@@ -45,6 +45,7 @@ bash setup-nvim.sh
 echo ""
 
 bash setup-tmux.sh
+bash setup-herdr.sh
 echo ""
 
 bash setup-kitty.sh
