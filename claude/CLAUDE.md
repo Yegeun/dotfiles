@@ -6,6 +6,21 @@ Close every Chrome tab you opened (`tabs_close_mcp`) as soon as the browser task
 I asked to keep it open. A hook closes what is left when the session ends, so never rely on a
 tab from an earlier session still being there.
 
+## Finishing a piece of work
+
+Applies to every project of mine.
+
+- **Use the thing before you commit it.** Passing checks is not enough: click the notification,
+  press the key, run the setup script, open the page. Say what you used and what you could not
+  (a key only I can press, a device you cannot reach), so I know what is still mine to try.
+- **One commit per change, and the message says everything that is in it.** A file deleted or a
+  tool replaced is named in the message. Never fold unrelated work into a commit titled for
+  something else.
+- **Then merge and push without asking.** Work on a branch, and when the checks pass and you
+  have used the change, merge it into the main branch and push. Still ask first before a force
+  push or anything else that rewrites history already pushed, and before pushing anything that
+  could hold private notes, footage or credentials.
+
 ## Rules live in the linter, not in instruction files
 
 Applies to every project of mine you continue.
