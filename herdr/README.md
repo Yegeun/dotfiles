@@ -9,8 +9,9 @@ agent in which pane is working, idle or waiting for me.
 bash setup-herdr.sh
 ```
 
-Installs Herdr and fzf with Homebrew, links `herdr/config.toml` to `~/.config/herdr/config.toml`,
-and adds Herdr's Claude Code integration so a session resumes after a restart.
+Installs Herdr, fzf and jq with Homebrew and the pane navigation plugin, links `herdr/config.toml`
+to `~/.config/herdr/config.toml`, and adds Herdr's Claude Code integration so a session resumes
+after a restart.
 
 ## Daily use
 
@@ -47,14 +48,12 @@ notification to kitty (`delivery = "terminal"`), so clicking it brings kitty for
 
 ## Ctrl+h/j/k/l
 
-Inside Neovim it works as soon as the Neovim plugin loads: the keys move between splits and, at
-an edge, into the next Herdr pane. From a shell pane the keys need the Herdr half:
+The keys move between Neovim splits and, at an edge, into the next Herdr pane. From a shell pane
+they move between Herdr panes, so Ctrl+l no longer clears the screen there (`clear` does).
 
-```bash
-herdr plugin install aimdevlee/herdr-nvim-nav --ref ec047fd6d8d0269d54a34e9405af28d8aad4c8f0
-```
-
-Then uncomment the four `ctrl+` bindings in `herdr/config.toml` and run `herdr server reload-config`.
+It is one plugin in two halves, both pinned to the same commit: the Neovim half in
+`nvim/lua/plugins/herdr-nvim-nav.lua`, the Herdr half installed by `setup-herdr.sh`. The four
+`ctrl+` bindings are in `herdr/config.toml`.
 
 ## tmux
 
