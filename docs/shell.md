@@ -9,7 +9,6 @@
 | `t` | Pick a project and open its Herdr workspace |
 | `routines` | Show the morning jobs and whether they ran |
 | `ta` | Attach to Herdr, or start it |
-| `updatenotes` | Sync cs-notes vault |
 
 ## fzf Keybindings
 
@@ -45,10 +44,3 @@ uv run pytest        # Run tests
 ```
 
 The prompt shows ` projectname` when you're in a directory with `pyproject.toml`.
-
-## Lazy-loaded Tools
-
-These tools are lazy-loaded to speed up shell startup:
-
-- **rbenv** - Ruby version manager
-- **nvm** - Node version manager
