@@ -48,7 +48,7 @@ accent = "magenta"
 
 # A desktop notification and a sound when an agent finishes or needs me.
 [ui.toast]
-delivery = "system"
+delivery = "terminal"
 
 [ui.sound]
 enabled = true

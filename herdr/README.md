@@ -22,6 +22,7 @@ and adds Herdr's Claude Code integration so a session resumes after a restart.
 | Split side by side / stacked | prefix `\|` / prefix `-` |
 | Move between panes | prefix `h` `j` `k` `l` |
 | New tab / rename tab | prefix `c` / prefix `r` |
+| Resize mode | prefix `T` (Shift+t; `r` went to rename) |
 | Copy mode (vi keys) | prefix `[`, then `v` to select, `y` to copy |
 | Type a real backtick | press it twice |
 | Every key binding | prefix `?` |
@@ -40,7 +41,9 @@ The prefix is the backtick, as it was in tmux.
 | `<leader>r` and `<leader>ta` run in the pane below | Same keys; `nvim/lua/plugins/herdr-runner.lua` |
 | Command menu on prefix `:` | Herdr's own help on prefix `?` |
 
-New: a desktop notification and a sound when an agent finishes or needs me.
+New: a desktop notification and a sound when an agent finishes or needs me. Herdr hands the
+notification to kitty (`delivery = "terminal"`), so clicking it brings kitty forward. With
+`delivery = "system"` macOS files it under Script Editor and a click opens that instead.
 
 ## Ctrl+h/j/k/l
 
