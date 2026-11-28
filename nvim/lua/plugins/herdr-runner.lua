@@ -1,4 +1,4 @@
--- Custom tmux runner for Python and Rust
+-- Runs the current file or the project's tests in the Herdr pane below
 
 -- Cache for project roots per buffer
 local project_root_cache = {}
@@ -51,9 +51,12 @@ vim.api.nvim_create_autocmd("BufDelete", {
 })
 
 -- Run a command in the pane below this one, making that pane first if there is none.
--- Herdr when Neovim is inside it, tmux otherwise.
 local function send_to_pane_below(cmd, dir)
-  if os.getenv("HERDR_PANE_ID") then
+  if not os.getenv("HERDR_PANE_ID") then
+    vim.notify("Not in a Herdr session!", vim.log.levels.ERROR)
+    return
+  end
+  do
     local herdr = os.getenv("HERDR_BIN_PATH") or "herdr"
     local function call(args)
       local ok, reply = pcall(vim.json.decode, vim.fn.system(vim.list_extend({ herdr, "pane" }, args)))
@@ -70,21 +73,11 @@ local function send_to_pane_below(cmd, dir)
       return
     end
     vim.fn.system({ herdr, "pane", "run", below, cmd })
-    return
   end
-
-  if not os.getenv("TMUX") then
-    vim.notify("Not in a Herdr or tmux session!", vim.log.levels.ERROR)
-    return
-  end
-  if tonumber(vim.fn.system("tmux list-panes | wc -l")) == 1 then
-    vim.fn.system(string.format("tmux split-window -v -c '%s'", dir))
-  end
-  vim.fn.system(string.format("tmux send-keys -t {down-of} '%s' Enter", cmd))
 end
 
--- Function to run current file in adjacent tmux pane
-local function run_in_tmux()
+-- Function to run current file in the pane below
+local function run_file()
   -- Save the file first before running
   vim.cmd('write')
 
@@ -112,8 +105,8 @@ local function run_in_tmux()
   send_to_pane_below(cmd, file_dir)
 end
 
--- Function to run tests in adjacent tmux pane
-local function run_tests_in_tmux()
+-- Function to run tests in the pane below
+local function run_tests()
   -- Save the file first before running
   vim.cmd('write')
 
@@ -147,12 +140,12 @@ local function run_tests_in_tmux()
 end
 
 -- Keybindings
-vim.keymap.set('n', '<leader>r', run_in_tmux, {
+vim.keymap.set('n', '<leader>r', run_file, {
   desc = 'Run file in the pane below (Python with uv, Rust with cargo)',
   silent = true
 })
 
-vim.keymap.set('n', '<leader>ta', run_tests_in_tmux, {
+vim.keymap.set('n', '<leader>ta', run_tests, {
   desc = 'Run tests in the pane below',
   silent = true
 })

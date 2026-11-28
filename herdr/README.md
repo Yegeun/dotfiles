@@ -1,6 +1,6 @@
 # Herdr
 
-My tmux setup, moved to [Herdr](https://herdr.dev): a terminal multiplexer that knows which coding
+My old tmux setup, moved to [Herdr](https://herdr.dev): a terminal multiplexer that knows which coding
 agent in which pane is working, idle or waiting for me.
 
 ## Install
@@ -37,7 +37,7 @@ The prefix is the backtick, as it was in tmux.
 | Catppuccin, status bar on top with the date | Catppuccin theme, tab bar on top with the same clock |
 | tmux-resurrect and continuum | Persistent sessions, pane history kept, agent sessions resumed |
 | vim-tmux-navigator (Ctrl+h/j/k/l) | [aimdevlee/herdr-nvim-nav](https://github.com/aimdevlee/herdr-nvim-nav), pinned to a commit I read |
-| `<leader>r` and `<leader>ta` run in the pane below | Same keys; `nvim/lua/plugins/tmux-runner.lua` uses Herdr when Neovim is inside it |
+| `<leader>r` and `<leader>ta` run in the pane below | Same keys; `nvim/lua/plugins/herdr-runner.lua` |
 | Command menu on prefix `:` | Herdr's own help on prefix `?` |
 
 New: a desktop notification and a sound when an agent finishes or needs me.
@@ -55,4 +55,5 @@ Then uncomment the four `ctrl+` bindings in `herdr/config.toml` and run `herdr s
 
 ## tmux
 
-Still installed, config untouched. `tt` is the tmux sessionizer, for machines without Herdr.
+Uninstalled, and its config is out of this repo. The last commit that had `tmux.conf`,
+`tmux-sessionizer` and `setup-tmux.sh` is `e843342`.

@@ -9,6 +9,11 @@ return
     config = function()
       -- Configure nvim-tree to open automatically when Neovim starts and toggle
       require("nvim-tree").setup({
+        -- Show dotfiles and what .gitignore hides (.env, .env.local).
+        filters = {
+          dotfiles = false,
+          git_ignored = false,
+        },
         update_focused_file = {
           enable = true,
           update_root = true,

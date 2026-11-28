@@ -4,7 +4,7 @@ Personal macOS dev environment config. Not an app — no build, no tests, no dep
 
 ## What this repo is
 
-`~/dotfiles` is the source of truth for config; the actual tool config paths (`~/.zshrc`, `~/.config/nvim`, `~/.tmux.conf`, `~/.claude/skills/*`, `~/.kiro/*`, etc.) are **symlinks pointing back into this repo**. Editing a symlinked file anywhere edits the tracked file here — that's intentional, not a bug.
+`~/dotfiles` is the source of truth for config; the actual tool config paths (`~/.zshrc`, `~/.config/nvim`, `~/.config/herdr/config.toml`, `~/.claude/skills/*`, `~/.kiro/*`, etc.) are **symlinks pointing back into this repo**. Editing a symlinked file anywhere edits the tracked file here — that's intentional, not a bug.
 
 ## Layout
 
@@ -14,16 +14,18 @@ Personal macOS dev environment config. Not an app — no build, no tests, no dep
 | `setup-*.sh` | Per-tool setup — each `mkdir -p`s the real config dir and `ln -sf`s from this repo into it |
 | `zshrc`, `p10k.zsh` | Zsh (oh-my-zsh) + Powerlevel10k, symlinked via `setup-zsh.sh` |
 | `nvim/` | Neovim config (lazy.nvim), symlinked via `setup-nvim.sh` |
-| `tmux.conf`, `tmux-sessionizer`, `tmux-command-menu` | Tmux config + scripts, via `setup-tmux.sh` |
-| `kitty/` | Terminal config (`kitty.conf` + the Catppuccin Macchiato palette it `include`s), via `setup-kitty.sh`. `term` is pinned to `xterm-256color` rather than kitty's `xterm-kitty` default, because `tmux.conf` matches that exact name to enable RGB truecolor |
+| `herdr/`, `herdr-sessionizer` | Herdr (the terminal multiplexer; tmux is gone) config, via `setup-herdr.sh`, linked to `~/.config/herdr/config.toml`. `herdr-sessionizer` is the project picker behind the `t` alias and prefix `f`, run from its `~/dotfiles` path. `nvim/lua/plugins/herdr-runner.lua` sends `<leader>r` / `<leader>ta` to the Herdr pane below. Human guide: `herdr/README.md` |
+| `.env`, `.env.example` | Keys for this machine. `zshrc` exports every name in `.env`; it is ignored by git and must never be committed. `.env.example` lists the names only |
+| `setup-video.sh` | The `video` component: ffmpeg, yt-dlp, Rust, Handy, and the `audio-offset` and `yve` tools. The editing workspace is a private repo, so it is found by a `Developer/*` search and never named or cloned here |
+| `kitty/` | Terminal config (`kitty.conf` + the Catppuccin Macchiato palette it `include`s), via `setup-kitty.sh`. `term` is pinned to `xterm-256color` rather than kitty's `xterm-kitty` default, because ssh hosts without kitty's terminfo need a name they know |
 | `lazygit-config.yml` | via `setup-lazygit.sh` |
 | `filetypes/` | Finder default-app routing, via `setup-filetypes.sh` — builds `~/Applications/Open in Neovim.app` and makes it the default for every extension in `filetypes/extensions`. `filetypes/open-file` sends files inside an Xcode project to Xcode and the rest to nvim in a new kitty window. Swift and Objective-C are pinned to Xcode everywhere (`XCODE_EXTENSIONS` in the setup script). Edits to `open-file` apply immediately; edits to `extensions` need the setup script re-run |
 | `kiro/` | Kiro CLI agents/hooks/skills, via `setup-kiro.sh` — symlinked into `~/.kiro/` |
 | `claude/CLAUDE.md` | Global Claude Code instructions for every project, via `setup-claude.sh` — symlinked to `~/.claude/CLAUDE.md`. Not this file, which only describes this repo |
 | `claude/skills/<name>/SKILL.md` | Claude Code skills, via `setup-claude.sh` — symlinked into `~/.claude/skills/<name>/SKILL.md`. A script beside a SKILL.md (`prompt-review/analyse.py`) is reached by its `~/dotfiles` path. `boris/` is Boris Cherny's Claude Code tips, pinned: the published file re-downloads itself, this copy never does; `boris/update.sh` refreshes it as a reviewable git diff |
-| `claude/hooks/*.sh`, `claude/hooks.json` | Claude Code hooks, via `setup-claude.sh` — each script symlinked into `~/.claude/hooks/`, and the entries in `hooks.json` merged (once each, by command) into `~/.claude/settings.json`, which itself stays out of this repo. `prompt-coach.sh` runs on every prompt and every 4th one asks Claude to end its reply with one prompting tip; `~/.claude/prompt-coach/every` changes the cadence, `~/.claude/prompt-coach/off` pauses it |
+| `claude/hooks/*.sh`, `claude/hooks.json` | Claude Code hooks, via `setup-claude.sh` — each script symlinked into `~/.claude/hooks/`, and the entries in `hooks.json` merged (once each, by command) into `~/.claude/settings.json`, which itself stays out of this repo. `chrome-tabs.sh` notes every Chrome tab a session opens (PostToolUse on the `tabs_create_mcp` / `tabs_context_mcp` tools) and closes them through AppleScript at SessionEnd (`/clear`, exit), plus the day-old tabs of sessions that died without one; `~/.claude/chrome-tabs/off` leaves tabs open |
 | `routines/`, `setup-routines.sh` | Morning launchd jobs. `routines/jobs` is the index, one line per job. Each job's code and plist stay in its own repo; `setup-routines.sh` finds that repo, pulls it and runs its install script, but never clones it. `routines/status` is the `routines` command and flags any `com.yegeun.*` job not in the index, so add a line there for every new job. **This repo is public: never add private repo names, clone URLs or vault content.** That is why the vault is found by a `Vault/*` pattern and not named. Human guide: `docs/routines.md` |
-| `docs/` | Deeper reference for neovim/tmux/shell/routines (keybindings etc.) |
+| `docs/` | Deeper reference for neovim/shell/routines (keybindings etc.) |
 
 ## Adding a new symlinked skill/config
 

@@ -1,12 +1,23 @@
 {
-  "UserPromptSubmit": [
+  "PostToolUse": [
+    {
+      "matcher": "mcp__claude-in-chrome__tabs_(create|context)_mcp",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/.claude/hooks/chrome-tabs.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "SessionEnd": [
     {
       "hooks": [
         {
           "type": "command",
-          "command": "\"$HOME/.claude/hooks/prompt-coach.sh\"",
-          "timeout": 10,
-          "statusMessage": "Prompt coach"
+          "command": "\"$HOME/.claude/hooks/chrome-tabs.sh\"",
+          "timeout": 10
         }
       ]
     }

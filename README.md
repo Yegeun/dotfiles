@@ -15,18 +15,18 @@ Pick what gets installed:
 ```bash
 ./install-all-and-symlink.sh              # interactive [Y/n] per component
 ./install-all-and-symlink.sh --all        # everything, no prompts
-./install-all-and-symlink.sh --only nvim,tmux
+./install-all-and-symlink.sh --only nvim,herdr
 ./install-all-and-symlink.sh --skip kitty,font
 ./install-all-and-symlink.sh --list       # show components
 ```
 
-Components: `core`, `zsh`, `font`, `nvim`, `tmux`, `kitty`, `lazygit`, `filetypes`, `kiro`, `claude`, `routines`.
+Components: `core`, `zsh`, `font`, `nvim`, `herdr`, `kitty`, `lazygit`, `filetypes`, `kiro`, `claude`, `routines`, `video`.
 Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlinking step.
 
 ## After Install
 
 1. Restart terminal or `source ~/.zshrc`
-2. Open tmux → `` ` + I `` to install plugins
+2. `t` picks a project and opens its Herdr workspace
 3. Open nvim → plugins auto-install
 
 ## Claude Code
@@ -37,14 +37,14 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 |-------|--------------|
 | `/boris` | Boris Cherny's Claude Code tips, pinned here. `claude/skills/boris/update.sh` fetches a newer version as a git diff to read before committing |
 | `/prompt-review` | Reads `~/.claude/history.jsonl` and reports which prompting habits to change, with your own prompts rewritten. `--days 30` or `--project <path>` narrows it |
-| Prompt coach hook | Every 4th real prompt, Claude ends its reply with one tip on the last 4 prompts. `echo 8 > ~/.claude/prompt-coach/every` changes the cadence; `touch ~/.claude/prompt-coach/off` pauses it, `rm` resumes |
+| Chrome tabs hook | When a session ends (`/clear`, exit), the Chrome tabs it opened are closed. `touch ~/.claude/chrome-tabs/off` leaves them open, `rm` resumes |
 
 ## Documentation
 
 | Doc | Contents |
 |-----|----------|
 | [Neovim](docs/neovim.md) | LSP, keybindings, plugins |
-| [Tmux](docs/tmux.md) | Sessions, panes, shortcuts |
+| [Herdr](herdr/README.md) | Workspaces, panes, shortcuts |
 | [Shell](docs/shell.md) | Aliases, fzf, prompt |
 | [Morning routines](docs/routines.md) | What runs each morning, and moving it to a new Mac |
 
@@ -65,15 +65,16 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 | `<leader>dc` | Debug continue |
 | `<leader>du` | Debug UI |
 
-### Tmux (`` ` `` = prefix)
+### Herdr (`` ` `` = prefix)
 
 | Key | Action |
 |-----|--------|
-| `Prefix + f` | Session manager |
-| `Prefix + :` | Command menu |
-| `Prefix + \|` | Split horizontal |
-| `Prefix + -` | Split vertical |
-| `Ctrl+h/j/k/l` | Navigate panes |
+| `Prefix + f` | Project picker |
+| `Prefix + ?` | Every key binding |
+| `Prefix + \|` | Split side by side |
+| `Prefix + -` | Split stacked |
+| `Prefix + h/j/k/l` | Navigate panes |
+| `Prefix + q` | Detach |
 
 ### Shell
 
@@ -81,7 +82,8 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 |-----|--------|
 | `Ctrl+R` | Search history |
 | `Ctrl+T` | Search files |
-| `t` | tmux-sessionizer |
+| `t` | Project picker (herdr-sessionizer) |
+| `ta` | Attach to Herdr |
 | `lg` | lazygit |
 | `routines` | Morning jobs and whether they ran |
 
@@ -91,14 +93,16 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 dotfiles/
 ├── nvim/           # Neovim config (lazy.nvim)
 ├── docs/           # Documentation
-├── tmux.conf       # Tmux config (catppuccin)
-├── tmux-sessionizer
-├── tmux-command-menu
+├── herdr/          # Herdr (terminal multiplexer) config
+├── herdr-sessionizer  # Project picker
 ├── zshrc           # Zsh config (oh-my-zsh)
 ├── p10k.zsh        # Powerlevel10k theme
 ├── kitty/          # Terminal config (kitty, catppuccin macchiato)
 ├── filetypes/      # Open code/text files in nvim from Finder (Xcode for Xcode projects)
 ├── routines/       # Index of the morning jobs and the `routines` status command
+├── claude/         # Claude Code global instructions, skills and hooks
+├── kiro/           # Kiro CLI agents, hooks and skills
+├── .env.example    # Names of the keys this machine needs; copy to .env (never committed)
 └── lazygit-config.yml
 ```
 

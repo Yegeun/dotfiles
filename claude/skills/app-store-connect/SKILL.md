@@ -114,3 +114,91 @@ The auto-mode classifier refused them, and they are legal or account-level anywa
 - 3.1.1/3.1.2: in-app price, period and renewal shown before purchase; EULA link in the description; the phone never links to buying on the web.
 - 2.1: a reviewer must be able to buy every attached product; demo accounts must have data.
 - Price points: £9.99 exists, £10.00 does not; the subscription ceiling is £999.99.
+
+## 11. Quick edit of the submission that is already there
+
+A version is waiting or was sent back, and something small has to change. Do not rebuild the page; touch only what changed. Start with `bun run release:check` in the repo (it prints version, build, notes placeholders, demo dates), and the listing copy in `ios/AppStore/metadata/` (description, keywords, promotional text, `review_information/notes.txt`): that folder is the text to paste, App Store Connect is the copy.
+
+Open `https://appstoreconnect.apple.com/apps` → the app → the version in the left rail (Prepare for Submission, Ready for Review, Rejected or Developer Rejected). Then only the row that applies:
+
+| What changed | Where | How |
+|---|---|---|
+| Version number | version page, top "Version" field | Edit the number on the waiting version; never add a second version. |
+| Build | version page → Build | hover the build → the red minus → "Add Build" → pick the new one. The build must carry the same version number. |
+| Description, keywords, promo text, support URL | version page | paste from `ios/AppStore/metadata/`; one Save; look for "Saved". |
+| Review notes | version page → App Review Information → Notes | Range edit in the page with `javascript_tool` (find the sentence, replace it, dispatch `input`). Never read out or retype the password lines. |
+| A price | never here first | `docs/pricing.md` → repo `pricing` skill → then §3 step 6 for each product it prints. |
+| A product added | the product's own page → "Add for Review" → the draft iOS submission | A subscription's GROUP is added too. There is no in-app purchase section on the version page any more. |
+| A product retired | product → Availability → Remove from Sale; and remove it from the draft submission | Its id is gone for good. |
+| Screenshots | version page → the device row → "View All Sizes in Media Manager" | Delete the old set for that size, drag the new files in order. iPhone 6.9" and iPad 13" are required. |
+| A product's review screenshot | product page → Review Information | One per product; the paywall showing that product and its price. |
+| Pulled back to edit | Ready for Review / Waiting for Review | "Remove this version from review" (owner clicks), edit, add for review again. |
+| Reply to a rejection | App Review tab → the submission row → Messages → "Reply to App Review" | Show the owner the exact text and ask; on a yes, type it in the dialog and press Reply (§13). Then "Resubmit to App Review", always, even when Apple only asked a question. |
+
+After any edit, re-open the draft submission (App Review tab → the draft) and count the items: one version, every live subscription, every group, every live consumable. An item that is "Missing Metadata" on the product page but "Ready for Review" in the draft is fine.
+
+**Price check, every time (the mistakes come from here):** for each row of the "In the shops" table in `docs/pricing.md`, open the product and read its United Kingdom starting price. Flag: a product on sale that is not in the table, a table row with no product, a price that differs, a retired id still in the draft, a yearly without its monthly on the same level, a product whose localization name or description still names an old price or an old plan. Report it as a table (product id, table price, App Store price, ok or not) and change nothing until the owner says which side is right.
+
+## 12. The twelve rejection reasons: check before every submit
+
+Run these as two or three cheap read-only agents (Sonnet is enough) over the repo, and the App Store Connect half in Chrome. Report PASS / RISK / FAIL per row with file and line. Skip a row only when the code it covers has not changed since its last PASS.
+
+| # | Reason | Guideline | What proves it is fine |
+|---|---|---|---|
+| 1 | Stripe (or any web payment) in the app | 3.1.1 | No Stripe or web checkout link, web price or "buy on the website" text in `ios/`; every purchase is StoreKit; a seller's payout onboarding link is the only Stripe URL. |
+| 2 | Missing Sign in with Apple | 4.8 | The Apple button is first and as large as Google and Microsoft on login AND signup; the entitlement is in the build; the name Apple gave is not asked for again. |
+| 3 | Account deletion | 5.1.1(v) | Profile → Account and data → Delete account works for every role with no staff; the text says a subscription is cancelled in App Store settings; the Apple token is revoked. |
+| 4 | Website in a box | 4.2 | No tab is a web view; `WKWebView` only for the print preview. |
+| 5 | Broken demo login | 2.1 | Both demo accounts sign in on the uploaded build; no verify-email, complete-profile or date-of-birth stop; the password is in the version page AND both places in the notes; the seeded block is live for the whole review window (`release:check` prints its end date; re-date `supabase/seed-app-review-demo.sql`). |
+| 6 | iPad UI broken | 2.4.1 | Run the build on the iPad 13" simulator: every tab, a sheet, a share, a purchase screen; nothing clipped, no crash on a share or a popover. |
+| 7 | Outdated screenshots | 2.3.3 | Every listing screenshot shows a screen as it looks in THIS build. Compare the screenshot dates (`~/Desktop/wla-screenshots`) with `git log` for `ios/` since then; retake any screen that changed. Never the login screen. |
+| 8 | Coming soon screens | 2.1 | No "coming soon", "beta", "not yet", empty tab or dead button in `ios/`; "Not available on the phone yet" appears only when a product is missing, so every product is in the draft. |
+| 9 | Broken links | 2.1 | Every URL in `ios/` and in the listing answers 200 signed out: support, privacy, terms, the Apple EULA, the changelog. |
+| 10 | No report feature | 1.2 | Report AND Block on every piece of user content (post, comment, photo, video, session message, gym, person); signup agrees to terms that refuse objectionable content; reports reach the admin queue; a contact is published. |
+| 11 | Restore purchases broken | 3.1.1 | A visible "Restore purchases" on the plans screen that calls `AppStore.sync()`, re-posts the entitlements to the server and says what happened. Test it in the sandbox on a fresh install. |
+| 12 | Paid feature screenshots | 2.1, 3.1 | Every product in the draft has its own review screenshot showing the product and its price; the notes say where each paid feature is and how to reach it with the demo account; price, period, renewal, Terms and Privacy are on the paywall beside the buy button. |
+
+Also worth the same pass: the price confirmation line in the notes (§13), the notes still holding a placeholder, the version on the page not matching the build, and a privacy label that no longer matches `PrivacyInfo.xcprivacy`.
+
+### Reading the whole state in one call (learned 2026-11-13)
+
+Signed in, the page's own API answers read-only GETs from `javascript_tool` (`fetch(url,{credentials:'include'})`), which beats opening 17 product pages. Reads only; every change still goes through the page.
+
+- `/iris/v1/apps/<appId>/subscriptionGroups?include=subscriptions&limit[subscriptions]=50`: every subscription with its state and `groupLevel`.
+- `/iris/v1/subscriptions/<id>/prices?filter[territory]=GBR&include=subscriptionPricePoint`: the UK price (`customerPrice`).
+- `/iris/v1/apps/<appId>/inAppPurchasesV2` and `/iris/v1/inAppPurchasePriceSchedules/<id>/manualPrices?filter[territory]=GBR&include=inAppPurchasePricePoint`: consumables and prices.
+- `/iris/v1/apps/<appId>/appStoreVersions?include=build,appStoreVersionLocalizations`, then `/iris/v1/appStoreVersions/<id>/appStoreReviewDetail`: version, attached build, keywords, notes. Test the notes with a regex and return booleans, never the text (it holds the demo password).
+- `/iris/v1/builds?filter[app]=<appId>&sort=-uploadedDate&limit=4`: uploaded builds.
+
+The draft submission: App Review → the draft row → "View all items" on a group; hover a row and a red minus at its right edge removes it from the draft. The draft says "add an app version" when the version itself is not in it: Add for Review on the version page puts it back. The notes field is the textarea holding "IN-APP PURCHASES" (the description also holds "COMMUNITY", so do not match on that).
+
+### Screenshots and a version change, as done on 2026-11-13
+
+- **A version in the draft is locked.** To change its number, build or screenshots: App Review → the draft → hover the "iOS App x.y.z" row → the red minus. Edit, Save, then Add for Review → the existing draft.
+- **A product in the draft is locked too** (display name, review screenshot, notes). Its page: "remove the item" in the blue banner → Remove → reload → hover the screenshot → its own Delete (never "Delete This Subscription / In-App Purchase" at the foot of the page) → upload → it saves by itself → Add for Review → the existing draft. The reference name alone can be edited without leaving the draft.
+- **Listing screenshots:** version page → "App Previews and Screenshots" tab → a device tab → Remove All → Remove → `file_upload` to that panel's file input (several files in one call, they keep the order given). "iPhone with Dynamic Island (medium display)" (1206 × 2622, the iPhone 17 simulator) and "iPad 13-inch display" (2064 × 2752) are the required sets; the large iPhone set is optional and lives only in the Media Manager (`…/version/inflight/media-manager/iphone`): leave it empty rather than keep old shots in it.
+- `file_upload` takes files from the session's scratchpad; capture there, then copy to `~/Desktop/wla-screenshots`.
+- **The simulator for review screenshots:** `open -a Xcode` the project, AppleScript `run` on the workspace document with the iPhone 17 destination (the user scheme carries the `.storekit` file), computer-use clicks on Simulator, `cmd+v` pastes what `xcrun simctl pbcopy <udid>` put on the device, `xcrun simctl io <udid> screenshot --type=jpeg`. Swipes are `left_click_drag` from y 600 to y 150 inside the window; a start nearer the window's foot is refused as a click on the desktop. Prices show in dollars and some snap to another number (Athlete PRO yearly 54.99 shows 59.99, Pro 54.99 shows 59.99, Elite 154.99 shows 149.99): a real phone is the only way to a screenshot with the right figure.
+
+## 13. "Confirm the intended prices" (the first rejection, 2026-11-16)
+
+**What happened.** 0.186.0 went in with 18 items on 2026-11-14 and came back two days later as "Rejected / Unresolved Issues", guideline 3, headed "This is an automated message": "can you confirm the following In-App Purchase product(s) have the correct intended price(s)", then a list in US dollars.
+
+**Why.** Nothing was wrong. Apple holds a submission whose products are dear (here up to $599.99 a year and $149.99 a month) until the developer says in writing that the prices are meant, because a mistyped price is a common accident. Every product was at its `docs/pricing.md` price. It reads as a rejection but it is a question: no build, no metadata and no price changes.
+
+**What to do, in this order (about ten minutes):**
+
+1. Read every product's UK AND US price in one call (§12, the iris reads, with `filter[territory]=GBR` and `=USA`). Compare the UK column with "In the shops" in `docs/pricing.md`.
+2. The dollar figures in Apple's message will not equal the pound figures, and that is not a fault: Apple converts to its own price points (£54.99 shows as $59.99, £549.99 as $599.99, £154.99 as $149.99). Judge by the UK price only.
+3. A UK price that differs from the table is a real mistake: stop, show the owner the table, fix it through the `pricing` skill, then reply saying what was corrected.
+4. All match: reply. App Review → the submission row → scroll to Messages → "Reply to App Review" (a link under the message; `find` gives its ref, then click it by coordinate, the ref click did nothing) → type in the Reply box → **Reply**. Show the owner the text and get a yes first. The message then shows under Messages (2) with the owner's name.
+5. **Then press "Resubmit to App Review"** (top right of the same submission page). It is grey until the reply is sent and turns blue after; reload the page to see it. The reply alone does NOT restart the review: the first time, the agent stopped after the reply and the submission sat at "Unresolved Issues" until the owner asked why. The owner's "fix it" or "submit for me" covers this click. Done means the submission and all its items read **Waiting for Review**; say that status in the report, never "sent" alone.
+6. Between the reply and the resubmit the version is editable (it reads "Ready for Review"): that is the moment to put the price sentence into the Notes field (below) and Save, then resubmit. Never cancel the submission.
+
+**The reply that was sent:** "Hello, yes, I confirm that all of the listed in-app purchase prices are correct and intended: (each product and its USD price, as Apple listed them). The prices are set in GBP for the United Kingdom and the USD figures are Apple's equivalents. The coach plans are business subscriptions for coaches managing teams of athletes. Please continue the review. Thank you, (name)". Name every price back and say who the dear plans are for.
+
+**Next time, before Submit:**
+
+- Run the UK and US price read as the last step before the owner submits, and put the table in the report, so the confirmation is already checked when Apple asks.
+- **The review notes must say the prices are meant.** `ios/AppStore/metadata/review_information/notes.txt` ends its IN-APP PURCHASES paragraph with "All prices are as intended." (added 2026-11-16; the file sits at about 3,975 of 4,000 bytes, so keep it that short). Before every submit, check the sentence is in the file AND in the Notes field in App Store Connect (regex on the textarea, return a boolean); paste it in if the page lacks it. After a price change or a new product, keep it there. Whether the automated check reads the notes is not known, so still expect the question on a first submission or after any price rise or new dear product, and tell the owner beforehand that it costs a reply, not a rebuild.
+- Seen in the same read and not part of this message: products outside the table still exist (`athlete.coaching.month`, `program.t499`, `tip.t199`, `tip.t499`). They were not in the submission. Check they are removed from sale (the page, not the API state, which says `MISSING_METADATA` for everything).

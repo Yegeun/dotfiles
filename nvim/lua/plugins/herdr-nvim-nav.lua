@@ -1,4 +1,4 @@
--- Ctrl+h/j/k/l across Neovim splits and the panes around them: Herdr, or tmux through vim-tmux-navigator.
+-- Ctrl+h/j/k/l across Neovim splits and the Herdr panes around them.
 -- Pinned to the commit that was read; the Herdr half is the plugin of the same name (setup-herdr.sh).
 return {
   'aimdevlee/herdr-nvim-nav',

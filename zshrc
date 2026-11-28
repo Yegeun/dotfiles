@@ -25,10 +25,8 @@ source /opt/homebrew/opt/fzf/shell/completion.zsh
 alias zshconfig="nvim ~/.zshrc"
 alias lg="lazygit"
 alias t="$HOME/dotfiles/herdr-sessionizer"   # pick a project, open its Herdr workspace
-alias tt="$HOME/dotfiles/tmux-sessionizer"   # the tmux one, kept for ssh boxes without Herdr
 alias routines="$HOME/dotfiles/routines/status"
 alias ta="herdr"   # attach to the running Herdr session, or start it
-alias tn="tmux new-session"
 alias updatenotes='cd ~/Vault/cs-notes && git pull && git add . && git commit -m "$(date +%Y-%m-%d)" && git push'
 
 # Lazy load nvm
@@ -51,3 +49,8 @@ export PATH="$HOME/.local/bin:$PATH"
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Keys for this machine (~/dotfiles/.env, never committed). Every name in it is exported.
+if [[ -f "${HOME}/dotfiles/.env" ]]; then
+  set -a; source "${HOME}/dotfiles/.env"; set +a
+fi

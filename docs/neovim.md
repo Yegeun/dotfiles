@@ -61,12 +61,13 @@ Leader key: `Space`
 |-----|--------|
 | `<leader>gg` | Open LazyGit |
 
-## Tmux Integration
+## Herdr Integration
 
 | Key | Action |
 |-----|--------|
-| `<leader>r` | Run current file in tmux pane |
-| `Ctrl+h/j/k/l` | Navigate between vim/tmux panes |
+| `<leader>r` | Run current file in the Herdr pane below |
+| `<leader>ta` | Run the project's tests in the pane below |
+| `Ctrl+h/j/k/l` | Navigate between Neovim splits and Herdr panes |
 
 ## Completion (blink.cmp)
 

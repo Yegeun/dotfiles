@@ -15,13 +15,14 @@ COMPONENTS=(
     "zsh|Oh My Zsh + Powerlevel10k + ~/.zshrc|0"
     "font|MesloLGS Nerd Font|1"
     "nvim|Neovim + ~/.config/nvim|0"
-    "tmux|tmux + ~/.tmux.conf + scripts|1"
+    "herdr|Herdr terminal multiplexer + ~/.config/herdr|1"
     "kitty|kitty + ~/.config/kitty|1"
     "lazygit|lazygit + config|1"
     "filetypes|Open code/text files in nvim by default (needs nvim, kitty)|0"
     "kiro|Kiro CLI agents/hooks/skills|0"
     "claude|Claude Code skills, hooks + global CLAUDE.md|0"
     "routines|Morning jobs (clone their private repos first, see docs/routines.md)|0"
+    "video|Video editing: Rust, ffmpeg, yt-dlp, Handy dictation, yve + audio-offset|1"
 )
 
 comp_name()  { echo "${1%%|*}"; }
@@ -52,7 +53,7 @@ EOF
     done
     echo ""
     echo "Examples:"
-    echo "  ./install-all-and-symlink.sh --only nvim,tmux"
+    echo "  ./install-all-and-symlink.sh --only nvim,herdr"
     echo "  ./install-all-and-symlink.sh --skip kitty,font"
 }
 
@@ -280,14 +281,9 @@ if wants nvim; then
 fi
 
 # -----------------------------------------------------------------------------
-# tmux
+# herdr
 # -----------------------------------------------------------------------------
-if wants tmux; then
-    echo "🛠️  Installing tmux..."
-    brew_install_tool tmux
-    echo ""
-
-    bash setup-tmux.sh
+if wants herdr; then
     bash setup-herdr.sh
     echo ""
 fi
@@ -352,6 +348,14 @@ if wants routines; then
 fi
 
 # -----------------------------------------------------------------------------
+# video (the editing workspace and the tools it drives)
+# -----------------------------------------------------------------------------
+if wants video; then
+    bash setup-video.sh || echo "⚠️  Carrying on without the video tools"
+    echo ""
+fi
+
+# -----------------------------------------------------------------------------
 # Done
 # -----------------------------------------------------------------------------
 echo "========================================="
@@ -365,8 +369,8 @@ if wants zsh; then
     echo "- Restart your terminal or run: source ~/.zshrc"
     echo "- Configure Powerlevel10k by running: p10k configure"
 fi
-if wants tmux; then
-    echo "- Open tmux and press backtick + I to install tmux plugins"
+if wants herdr; then
+    echo "- Run t to pick a project and open its Herdr workspace (herdr/README.md)"
 fi
 if wants nvim; then
     echo "- Open nvim - plugins will auto-install on first launch"

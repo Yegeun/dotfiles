@@ -14,9 +14,9 @@ the time, they run when it wakes.
 | When | Job | What it does | Lives in |
 |------|-----|--------------|----------|
 | 07:00, 13:00 | `com.yegeun.sources-daily` | Crawls new papers, repos and news, then writes `~/Desktop/Papers.html`. The 13:00 run finishes the crawl and retries failed sources. | `~/Vault/<vault>`, `.claude/launchd/` |
-| 09:00 | `com.yegeun.bwlreact-disk-clean` | Clears old Xcode and Next build files. | `~/Developer/bwlreact`, `scripts/disk-clean.sh` |
+| 09:00 | `com.yegeun.weightlifting-analytics-disk-clean` | Clears old Xcode and Next build files. | `~/Developer/Weightlifting-analytics`, `scripts/disk-clean.sh` |
 
-Logs are in `~/Library/Logs/`, named `sources-daily.log` and `bwlreact-disk-clean.log`.
+Logs are in `~/Library/Logs/`, named `sources-daily.log` and `weightlifting-analytics-disk-clean.log`.
 
 ## What you run by hand
 
@@ -59,7 +59,7 @@ installs the job.
    cd ~/Vault/<vault> && git add -A && git commit -m "before moving Mac" && git push
    ```
 
-3. Commit and push anything unfinished in `~/Developer/bwlreact`.
+3. Commit and push anything unfinished in `~/Developer/Weightlifting-analytics`.
 
 ### On the new Mac
 
@@ -74,7 +74,7 @@ Use the account name `yegeunji` if you can. The scripts work under any name, but
    ```bash
    mkdir -p ~/Vault ~/Developer
    git clone <vault clone url> ~/Vault/<vault>
-   git clone <app clone url> ~/Developer/bwlreact
+   git clone <app clone url> ~/Developer/Weightlifting-analytics
    ```
 
 4. Install everything. This pulls both repos and installs both jobs.
@@ -110,7 +110,7 @@ Two Macs running the feed would each write their own state and collide in git. R
 matters too, because otherwise the job returns at the next login.
 
 ```bash
-for label in com.yegeun.sources-daily com.yegeun.bwlreact-disk-clean; do
+for label in com.yegeun.sources-daily com.yegeun.weightlifting-analytics-disk-clean; do
     launchctl bootout "gui/$(id -u)/$label"
     rm ~/Library/LaunchAgents/$label.plist
 done

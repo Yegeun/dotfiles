@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 
-# Herdr twin of tmux-sessionizer: pick a project folder, open or focus its workspace.
-# The picker above the hand-off is the same code; only the hand-off differs.
+# Pick a project folder, open or focus its Herdr workspace.
 FZF=$(command -v fzf)
 HERDR=$(command -v herdr)
 

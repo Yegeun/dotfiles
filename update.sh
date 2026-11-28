@@ -44,7 +44,6 @@ echo ""
 bash setup-nvim.sh
 echo ""
 
-bash setup-tmux.sh
 bash setup-herdr.sh
 echo ""
 
@@ -58,14 +57,6 @@ bash setup-routines.sh || echo "⚠️  Carrying on without the morning routines
 echo ""
 
 bash setup-filetypes.sh
-echo ""
-
-# Update tmux plugins
-if command -v tmux &> /dev/null && [ -d "${HOME}/.tmux/plugins/tpm" ]; then
-    echo "🔌 Updating tmux plugins..."
-    "${HOME}/.tmux/plugins/tpm/bin/update_plugins" all
-    echo "✓ Tmux plugins updated"
-fi
 echo ""
 
 # Update Powerlevel10k
@@ -84,6 +75,5 @@ echo "========================================="
 echo ""
 echo "To apply changes:"
 echo "1. Restart your terminal or run: source ~/.zshrc"
-echo "2. In tmux, press backtick + U to update plugins"
-echo "3. In nvim, run :Lazy sync to update plugins"
+echo "2. In nvim, run :Lazy sync to update plugins"
 echo ""

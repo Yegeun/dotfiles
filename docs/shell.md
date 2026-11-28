@@ -6,10 +6,9 @@
 |-------|---------|
 | `zshconfig` | Edit ~/.zshrc in nvim |
 | `lg` | lazygit |
-| `t` | tmux-sessionizer |
+| `t` | Pick a project and open its Herdr workspace |
 | `routines` | Show the morning jobs and whether they ran |
-| `ta` | tmux attach |
-| `tn` | tmux new-session |
+| `ta` | Attach to Herdr, or start it |
 | `updatenotes` | Sync cs-notes vault |
 
 ## fzf Keybindings
