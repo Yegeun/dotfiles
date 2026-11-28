@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by setup-routines.sh and routines/status.
 
 # Prints the first folder matching the pattern under $HOME that holds the script.

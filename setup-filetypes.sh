@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 # Get the directory where this script is located
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +11,10 @@ LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchS
 
 echo "Setting up file associations..."
 
-EXTENSIONS=($(grep -Ev '^(#|$)' "${DOTFILES_DIR}/filetypes/extensions"))
+EXTENSIONS=()
+while IFS= read -r extension; do
+    EXTENSIONS+=("$extension")
+done < <(grep -Ev '^(#|$)' "${DOTFILES_DIR}/filetypes/extensions")
 
 # macOS can only default to an app bundle, so wrap filetypes/open-file in one
 mkdir -p "$(dirname "$APP")"

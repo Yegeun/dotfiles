@@ -27,11 +27,6 @@ alias lg="lazygit"
 alias t="$HOME/dotfiles/herdr-sessionizer"   # pick a project, open its Herdr workspace
 alias routines="$HOME/dotfiles/routines/status"
 alias ta="herdr"   # attach to the running Herdr session, or start it
-alias updatenotes='cd ~/Vault/cs-notes && git pull && git add . && git commit -m "$(date +%Y-%m-%d)" && git push'
-
-# Lazy load nvm
-export NVM_DIR="$HOME/.nvm"
-alias nvm="unalias nvm; [ -s /opt/homebrew/opt/nvm/nvm.sh ] && . /opt/homebrew/opt/nvm/nvm.sh; nvm \$@"
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
@@ -44,13 +39,8 @@ export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
 # bun completions
-[ -s "/Users/yegeunji/.bun/_bun" ] && source "/Users/yegeunji/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
-
-# Keys for this machine (~/dotfiles/.env, never committed). Every name in it is exported.
-if [[ -f "${HOME}/dotfiles/.env" ]]; then
-  set -a; source "${HOME}/dotfiles/.env"; set +a
-fi

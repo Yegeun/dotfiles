@@ -5,3 +5,6 @@
 .env.*
 !.env.example
 .DS_Store
+
+# Rust build output
+target/

@@ -11,6 +11,9 @@ echo ""
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES_DIR"
 
+# Every commit in this repo runs ./check.sh first.
+git config core.hooksPath .githooks
+
 # Pull latest changes from git
 if git rev-parse --git-dir > /dev/null 2>&1; then
     echo "📥 Pulling latest changes..."
@@ -52,6 +55,14 @@ echo ""
 
 bash setup-lazygit.sh
 echo ""
+
+bash setup-claude.sh
+echo ""
+
+if command -v kiro-cli &> /dev/null; then
+    bash setup-kiro.sh
+    echo ""
+fi
 
 bash setup-routines.sh || echo "⚠️  Carrying on without the morning routines"
 echo ""

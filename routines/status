@@ -17,7 +17,7 @@ problem() {
 }
 
 echo "Scheduled"
-while IFS='|' read -r label folders script args log what <&3; do
+while IFS='|' read -r label folders script _ log what <&3; do
     case "$label" in ''|'#'*) continue ;; esac
     known="$known $label "
     plist="${AGENTS}/${label}.plist"

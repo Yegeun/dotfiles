@@ -1,0 +1,54 @@
+Prompts: 11 total, 10 typed, 1 slash commands
+From 2026-01-01 to 2026-04-11
+Words per prompt: median 7, 90th percentile 12
+Sessions: 3, median 4 prompts each
+Follow-ups sent within 2 minutes of the previous prompt: 4 (40%)
+Median words by month: 2026-01 5, 2026-02 7, 2026-04 5
+
+Habits (share of typed prompts):
+      2   20%  Starts with 'can you' (ask for the outcome instead)
+      2   20%  Points at 'this' / 'it' with nothing named
+      2   20%  Vague size words (bigger, slightly, a bit, nicer)
+      1   10%  Several asks chained with 'also / and then'
+      2   20%  Correction after the fact (no / still / didn't work)
+      2   20%  One-word nudges (continue / yes / ok)
+      1   10%  Names a way to verify (test, check it works, screenshot)
+      1   10%  Points at a reference (URL, file, 'like the X page')
+      1   10%  Asks for interview / options first
+      0    0%  Pastes the artifact (error, log, screenshot)
+
+Slash commands: /commit x1
+
+Recent examples per habit:
+
+## Starts with 'can you' (ask for the outcome instead)
+  - can you make the header bigger
+  - Could you make it a bit nicer
+
+## Points at 'this' / 'it' with nothing named
+  - it still doesn't work
+  - this is broken, and also the footer overlaps
+
+## Vague size words (bigger, slightly, a bit, nicer)
+  - can you make the header bigger
+  - Could you make it a bit nicer
+
+## Several asks chained with 'also / and then'
+  - this is broken, and also the footer overlaps
+
+## Correction after the fact (no / still / didn't work)
+  - it still doesn't work
+  - no that's wrong, you removed the border
+
+## One-word nudges (continue / yes / ok)
+  - yes
+  - go
+
+## Names a way to verify (test, check it works, screenshot)
+  - Ünïcödé prompt with naïve café words and a screenshot
+
+## Points at a reference (URL, file, 'like the X page')
+  - Match https://example.com/pricing, same as the profile page
+
+## Asks for interview / options first
+  - ask me questions first, then think of several ways to do it

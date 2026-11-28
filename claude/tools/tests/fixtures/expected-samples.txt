@@ -1,0 +1,52 @@
+Prompts: 20 total, 16 typed, 4 slash commands
+From 2026-01-01 to 2026-04-11
+Words per prompt: median 7, 90th percentile 14
+Sessions: 5, median 3 prompts each
+Follow-ups sent within 2 minutes of the previous prompt: 7 (43%)
+Median words by month: 2026-01 6, 2026-02 7, 2026-03 8, 2026-04 5
+
+Habits (share of typed prompts):
+      2   12%  Starts with 'can you' (ask for the outcome instead)
+      3   18%  Points at 'this' / 'it' with nothing named
+      2   12%  Vague size words (bigger, slightly, a bit, nicer)
+      1    6%  Several asks chained with 'also / and then'
+      2   12%  Correction after the fact (no / still / didn't work)
+      4   25%  One-word nudges (continue / yes / ok)
+      2   12%  Names a way to verify (test, check it works, screenshot)
+      2   12%  Points at a reference (URL, file, 'like the X page')
+      1    6%  Asks for interview / options first
+      1    6%  Pastes the artifact (error, log, screenshot)
+
+Slash commands: /commit x2, /review x2
+
+Recent examples per habit:
+
+## Starts with 'can you' (ask for the outcome instead)
+  - Could you make it a bit nicer
+
+## Points at 'this' / 'it' with nothing named
+  - The export button on the settings screen should download a CSV of the last 30 days. The export button on the settings screen should download a CSV of the last 30 days. The export button on the settings screen should down
+
+## Vague size words (bigger, slightly, a bit, nicer)
+  - Could you make it a bit nicer
+
+## Several asks chained with 'also / and then'
+  - this is broken, and also the footer overlaps
+
+## Correction after the fact (no / still / didn't work)
+  - no that's wrong, you removed the border
+
+## One-word nudges (continue / yes / ok)
+  - go
+
+## Names a way to verify (test, check it works, screenshot)
+  - Ünïcödé prompt with naïve café words and a screenshot
+
+## Points at a reference (URL, file, 'like the X page')
+  - Match https://example.com/pricing, same as the profile page
+
+## Asks for interview / options first
+  - ask me questions first, then think of several ways to do it
+
+## Pastes the artifact (error, log, screenshot)
+  - [Pasted text #1 +12 lines] fix this error
