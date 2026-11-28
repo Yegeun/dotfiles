@@ -31,7 +31,7 @@ Each one installs its binary/app (if needed) *and* runs its `setup-*.sh` symlink
 
 ## Claude Code
 
-`./setup-claude.sh` symlinks the global `CLAUDE.md`, every skill under `claude/skills/` and every hook under `claude/hooks/`, and registers the hooks in `~/.claude/settings.json`.
+`./setup-claude.sh` symlinks the global `CLAUDE.md` and every skill under `claude/skills/`, builds the Rust tools in `claude/tools/` into `~/.cargo/bin` (installing Rust first if it is missing), and registers the hooks in `~/.claude/settings.json`.
 
 | Thing | What it does |
 |-------|--------------|
@@ -100,7 +100,7 @@ dotfiles/
 ├── kitty/          # Terminal config (kitty, catppuccin macchiato)
 ├── filetypes/      # Open code/text files in nvim from Finder (Xcode for Xcode projects)
 ├── routines/       # Index of the morning jobs and the `routines` status command
-├── claude/         # Claude Code global instructions, skills and hooks
+├── claude/         # Claude Code global instructions, skills, hooks and the Rust tools behind them
 ├── kiro/           # Kiro CLI agents, hooks and skills
 ├── .env.example    # Names of the keys this machine needs; copy to .env (never committed)
 └── lazygit-config.yml

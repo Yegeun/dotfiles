@@ -5,7 +5,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "\"$HOME/.claude/hooks/chrome-tabs.sh\"",
+          "command": "\"$HOME/.cargo/bin/chrome-tabs\"",
           "timeout": 10
         }
       ]
@@ -16,7 +16,7 @@
       "hooks": [
         {
           "type": "command",
-          "command": "\"$HOME/.claude/hooks/chrome-tabs.sh\"",
+          "command": "\"$HOME/.cargo/bin/chrome-tabs\"",
           "timeout": 10
         }
       ]

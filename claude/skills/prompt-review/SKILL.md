@@ -9,7 +9,7 @@ You are reviewing the user's own prompting, not Claude's answers. The data is lo
 
 1. Run the analysis, passing through any arguments the user gave:
    ```
-   python3 -I ~/dotfiles/claude/skills/prompt-review/analyse.py $ARGUMENTS
+   prompt-review $ARGUMENTS
    ```
 2. Read the counts and the quoted examples. Judge them against the rubric below. Look for the habits that cost the most reruns, not the ones that are merely common.
 3. Report as a self-contained HTML page published with the Artifact tool (the user reads reports as HTML, never markdown): the numbers in a short table, then at most five habits, each with two real quoted prompts, what it costs, and the same prompt rewritten. End with one "already good" list so the user keeps what works, and three things to try this week.

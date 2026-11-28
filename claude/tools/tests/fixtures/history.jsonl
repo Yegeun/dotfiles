@@ -1,0 +1,22 @@
+{"display": "can you make the header bigger", "timestamp": 1767268800000, "project": "/p", "sessionId": "s1"}
+{"display": "it still doesn't work", "timestamp": 1767268860000, "project": "/p", "sessionId": "s1"}
+{"display": "yes", "timestamp": 1767268890000, "project": "/p", "sessionId": "s1"}
+{"display": "/commit", "timestamp": 1767272800000, "project": "/p", "sessionId": "s1"}
+{"display": "this is broken, and also the footer overlaps", "timestamp": 1767355200000, "project": "/p", "sessionId": "s1"}
+{"display": "Add a retry to fetchUser in src/api/user.ts and run the tests to verify it", "timestamp": 1768478400000, "project": "/q", "sessionId": "s2"}
+{"display": "ok do that", "timestamp": 1768478430000, "project": "/q", "sessionId": "s2"}
+{"display": "okay so the thing I actually wanted was a completely different layout for it", "timestamp": 1768478450000, "project": "/q", "sessionId": "s2"}
+{"display": "/commit all of it", "timestamp": 1768564800000, "project": "/q", "sessionId": "s2"}
+{"display": "/review", "timestamp": 1768564810000, "project": "/q", "sessionId": "s2"}
+{"display": "Could you make it a bit nicer", "timestamp": 1770724800000, "project": "/p", "sessionId": "s3"}
+{"display": "no\nthat's wrong, you removed the border", "timestamp": 1770724900000, "project": "/p", "sessionId": "s3"}
+{"display": "Match https://example.com/pricing, same as the profile page", "timestamp": 1770725300000, "project": "/p", "sessionId": "s3"}
+{"display": "ask me questions first, then think of several ways to do it", "timestamp": 1770811200000, "project": "/p", "sessionId": "s3"}
+{"display": "[Pasted text #1 +12 lines] fix this error", "timestamp": 1773748800000, "project": "/q", "sessionId": "s4"}
+{"display": "continue", "timestamp": 1773748820000, "project": "/q", "sessionId": "s4"}
+{"display": "The export button on the settings screen should download a CSV of the last 30 days. The export button on the settings screen should download a CSV of the last 30 days. The export button on the settings screen should download a CSV of the last 30 days. The export button on the settings screen should download a CSV of the last 30 days. ", "timestamp": 1773751800000, "project": "/q", "sessionId": "s4"}
+{"display": "/review", "timestamp": 1773835200000, "project": "/q", "sessionId": "s4"}
+{"display": "Ünïcödé prompt with naïve café words and a screenshot", "timestamp": 1775908800000, "project": "/p", "sessionId": "s5"}
+{"display": "go", "timestamp": 1775908801000, "project": "/p", "sessionId": "s5"}
+this line is not JSON
+{"display": "", "timestamp": 1767268800000, "project": "/p", "sessionId": "s1"}

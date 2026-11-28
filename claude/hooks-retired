@@ -1,0 +1,4 @@
+# Hook commands this repo used to register in ~/.claude/settings.json and no longer ships.
+# setup-claude.sh removes them from settings.json. One command per line, exactly as registered.
+"$HOME/.claude/hooks/chrome-tabs.sh"
+"$HOME/.claude/hooks/prompt-coach.sh"

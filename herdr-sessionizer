@@ -142,11 +142,8 @@ if ! "$HERDR" workspace list >/dev/null 2>&1; then
     cd "$selected" && exec "$HERDR"
 fi
 
-existing=$("$HERDR" workspace list | python3 -c '
-import json, sys
-for w in json.load(sys.stdin)["result"]["workspaces"]:
-    if w["label"] == sys.argv[1]:
-        print(w["workspace_id"]); break' "$label")
+existing=$("$HERDR" workspace list | jq -r --arg label "$label" \
+    'first(.result.workspaces[] | select(.label == $label) | .workspace_id) // empty')
 
 if [[ -n $existing ]]; then
     "$HERDR" workspace focus "$existing" >/dev/null
