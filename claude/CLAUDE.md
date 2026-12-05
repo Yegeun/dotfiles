@@ -17,7 +17,8 @@ Applies to every project of mine.
   tool replaced is named in the message. Never fold unrelated work into a commit titled for
   something else.
 - **Then merge and push without asking.** Work on a branch, and when the checks pass and you
-  have used the change, merge it into the main branch and push. Still ask first before a force
+  have used the change, merge it into the main branch, push, and delete the branch (locally,
+  and on the remote if it was pushed) and any worktree made for it. Still ask first before a force
   push or anything else that rewrites history already pushed, and before pushing anything that
   could hold private notes, footage or credentials.
 
