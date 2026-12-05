@@ -100,7 +100,7 @@ dotfiles/
 ├── kitty/          # Terminal config (kitty, catppuccin macchiato)
 ├── filetypes/      # Open code/text files in nvim from Finder (Xcode for Xcode projects)
 ├── routines/       # Index of the morning jobs and the `routines` status command
-├── check.sh        # shellcheck + the Rust checks; runs before every commit
+├── check.sh        # shellcheck, the Rust checks, and skills hold instructions only (no dates, no stories); runs before every commit
 ├── claude/         # Claude Code global instructions, skills, hooks and the Rust tools behind them
 ├── kiro/           # Kiro CLI agents, hooks and skills
 ├── .env.example    # Names of the keys this machine needs; copy to .env (never committed)
