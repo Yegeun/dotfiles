@@ -1,11 +1,11 @@
 ---
 name: app-store-connect
-description: Drive App Store Connect in the owner's Chrome for an iOS submission: subscriptions and groups, prices, consumables, privacy label, age rating, the version page, review notes, and what only the owner may click. Use when asked to set up or check App Store Connect, create in-app purchases or subscriptions, fill the privacy label or age rating, prepare a version for review, or "drive for me" in App Store Connect. Also the submission order (deploy, products, build, screenshots, submit) and the Apple rules that bite.
+description: Drive App Store Connect in the owner's Chrome for an iOS submission: subscriptions and groups, prices, consumables, privacy label, age rating, the version page, review notes, and what only the owner may click. Use when asked to set up or check App Store Connect, create in-app purchases or subscriptions, fill the privacy label or age rating, prepare a version for review, or "drive for me" in App Store Connect. Also the submission order (deploy, products, build, screenshots, submit), the Apple rules that bite, and answering a rejection: the price confirmation, a paywall that says too little (3.1.2(c)), a hardware demo video (2.1, NFC), the China mainland App Compliance questions, the reply and the resubmit.
 ---
 
 # App Store Connect, driven from Chrome
 
-Learned on the first Weightlifting Analytics submission (Nov 2026): 13 subscriptions in three groups, 4 consumables, the privacy label, the age rating and a full version page were set up by the agent in Chrome, with the owner signed in. This is what worked, what failed, and the order to do it in. App identifiers, copy and review notes for that app live in the repo's `docs/app-store.md`; the rejection-risk audit is the `app-store-review` skill.
+Learned on the first Weightlifting Analytics submission (Nov 2026): 13 subscriptions in three groups, 4 consumables, the privacy label, the age rating and a full version page were set up by the agent in Chrome, with the owner signed in. This is what worked, what failed, and the order to do it in. The two rejections that followed, and what each took to answer, are §13 and §14. App identifiers, copy and review notes for that app live in the repo's `docs/app-store.md`; the rejection-risk audit is the `app-store-review` skill.
 
 **Prices come from one file.** For that app, `docs/pricing.md` is the only place a price is written, and its "In the shops" table is the product table: every App Store product id and its UK price, next to the matching Stripe key. Read prices from there, never from memory or from this skill. A price change never starts in App Store Connect: it starts in that file with the repo's `pricing` skill (`bun run pricing:sync` updates the website and the phone and prints the exact products to change here), and this skill is its last step. After changing anything here, check each product against that table.
 
@@ -46,7 +46,7 @@ Path: the app → Monetization → Subscriptions.
    - **Subscription Duration**: the native select (JS above).
    - **Availability** → Set Up Availability → all countries → Done. For a yearly product the dialog also asks "1 Year Upfront" style wording; accept.
    - **Subscription Prices** → Add Subscription Price (or, when a price already exists, **View all Subscription Pricing → Starting Price → Edit Price**) → base country United Kingdom → pick the price → Next, Apple fills the other storefronts → Confirm. A price that is not in the standard list (£199.99, £549.99) is under **See Additional Prices**. **The ceiling is £999.99**: nothing above exists for a subscription, so a £1,549.99 yearly cannot be made (we dropped Elite yearly rather than cap it).
-   - **App Store Localization** → "+" → English (U.K.) → Display Name (30 chars) and Description (45 chars) → Save in the dialog, THEN the page Save (second click).
+   - **App Store Localization** → "+" → English (U.K.) → Display Name and Description (short: a 53-character description is live, so the limit is above the 45 first noted; the dialog counts for you) → Save in the dialog, THEN the page Save (second click). Say what the plan GIVES in the description, never "every tool". **Both are read-only once the product sits in a submission** (the dialog then shows only Done): get them right before Add for Review (§14).
    - **Review Information**: screenshot and notes come later, from the real build; "Missing Metadata" until then is fine.
 4. **Group ranking** (group page → the Subscriptions list → Edit levels): a drag editor. Dropping a row ON another row merges them onto one level; dropping in the GAP between blocks creates a new level. Move one row at a time, zoom, screenshot, then Save. Monthly and yearly of one plan share a level; the dearest plan is level 1.
 6. **Changing a price later**: the subscription → Subscription Prices → View all Subscription Pricing → Starting Price → Edit Price → base country United Kingdom. Apple asks whether existing subscribers keep their price or move to the new one: that is the owner's answer, ask. A subscription no longer sold: Availability → Remove from Sale (existing subscribers keep renewing until they cancel), and never attach it to a version.
@@ -139,7 +139,7 @@ After any edit, re-open the draft submission (App Review tab → the draft) and 
 
 **Price check, every time (the mistakes come from here):** for each row of the "In the shops" table in `docs/pricing.md`, open the product and read its United Kingdom starting price. Flag: a product on sale that is not in the table, a table row with no product, a price that differs, a retired id still in the draft, a yearly without its monthly on the same level, a product whose localization name or description still names an old price or an old plan. Report it as a table (product id, table price, App Store price, ok or not) and change nothing until the owner says which side is right.
 
-## 12. The twelve rejection reasons: check before every submit
+## 12. The rejection reasons: check before every submit
 
 Run these as two or three cheap read-only agents (Sonnet is enough) over the repo, and the App Store Connect half in Chrome. Report PASS / RISK / FAIL per row with file and line. Skip a row only when the code it covers has not changed since its last PASS.
 
@@ -157,6 +157,10 @@ Run these as two or three cheap read-only agents (Sonnet is enough) over the rep
 | 10 | No report feature | 1.2 | Report AND Block on every piece of user content (post, comment, photo, video, session message, gym, person); signup agrees to terms that refuse objectionable content; reports reach the admin queue; a contact is published. |
 | 11 | Restore purchases broken | 3.1.1 | A visible "Restore purchases" on the plans screen that calls `AppStore.sync()`, re-posts the entitlements to the server and says what happened. Test it in the sandbox on a fresh install. |
 | 12 | Paid feature screenshots | 2.1, 3.1 | Every product in the draft has its own review screenshot showing the product and its price; the notes say where each paid feature is and how to reach it with the demo account; price, period, renewal, Terms and Privacy are on the paywall beside the buy button. |
+| 13 | The paywall says too little | 3.1.2(c) | Open the purchase screen as a NEW free account, athlete and coach: every plan lists by name what it gives, above its price. One vague line ("Every PRO tool", "every tool") is a rejection (2026-12-04). No line names a feature the build in review lacks. The description and the notes list the same per plan. |
+| 14 | Hardware with no demo video | 2.1 | An NFC, Bluetooth or accessory entitlement: a FILMED video (the phone and the hardware in shot, not a screen recording) is attached in App Review Information and named in the notes. Reviewers use an iPad, which cannot scan NFC, so they cannot see the feature themselves (§14). |
+| 15 | App Compliance left open | none | General → App Compliance: no row reads "Missing Info". The China mainland rows ("Security Assessment", "AI Generated or Synthetic Content") block Add for Review and Update Review until answered, and the answers are the owner's (§14). |
+| 16 | The notes say something untrue | 2.1 | Check every claim in the notes about the demo accounts against the database (their plan, approval, program dates). The notes once said "both on the free plan" while both held an admin's PRO grant. |
 
 Also worth the same pass: the price confirmation line in the notes (§13), the notes still holding a placeholder, the version on the page not matching the build, and a privacy label that no longer matches `PrivacyInfo.xcprivacy`.
 
@@ -202,3 +206,76 @@ The draft submission: App Review → the draft row → "View all items" on a gro
 - Run the UK and US price read as the last step before the owner submits, and put the table in the report, so the confirmation is already checked when Apple asks.
 - **The review notes must say the prices are meant.** `ios/AppStore/metadata/review_information/notes.txt` ends its IN-APP PURCHASES paragraph with "All prices are as intended." (added 2026-11-16; the file sits at about 3,975 of 4,000 bytes, so keep it that short). Before every submit, check the sentence is in the file AND in the Notes field in App Store Connect (regex on the textarea, return a boolean); paste it in if the page lacks it. After a price change or a new product, keep it there. Whether the automated check reads the notes is not known, so still expect the question on a first submission or after any price rise or new dear product, and tell the owner beforehand that it costs a reply, not a rebuild.
 - Seen in the same read and not part of this message: products outside the table still exist (`athlete.coaching.month`, `program.t499`, `tip.t199`, `tip.t499`). They were not in the submission. Check they are removed from sale (the page, not the API state, which says `MISSING_METADATA` for everything).
+
+## 14. The paywall and the NFC video (the second rejection, 2026-12-04)
+
+**What happened.** The same 18 items came back after the price reply: "Upon further review, we identified additional issues", reviewed on an iPad Air.
+
+- **3.1.2(c):** "does not clearly describe what the user will receive for the price". The reviewer's screenshot was the Plan screen of an account THEY had made (Free, "Awaiting approval"), showing the Athlete PRO card with one line, "Every PRO tool".
+- **2.1 Information Needed:** a demo video of "all the NFC functionality", on a physical device, showing the device and the hardware, with "the initial pairing". They ask this of any app with an NFC entitlement, and an iPad cannot scan.
+
+Fixed in an evening with **no new build**. Resubmitted 2026-12-05 00:37, state Waiting for Review. The outcome was not known when this was written: if Apple asks again for a *link* rather than an attachment, that is the first thing to change.
+
+### Before touching anything
+
+- **Read the reviewer's screenshot first.** It names the account (theirs, not the demo) and the exact screen and line they judged. Ask the owner for it if only the text was pasted.
+- **Which build did they review?** TestFlight lists a build under the version it was BUILT with; the App Store page shows the version typed there. "0.186.0 (31)" in Apple's message was "0.185.0 (31)" in TestFlight: the same build. The owner installs it from TestFlight → the app → Previous Builds.
+- **Can the fix reach that build without an upload?** Anything the app draws from the server can. That app's plan card lines come from `/api/mobile/plans`, so a website deploy changed the reviewed build. Then it is "same build, resubmit". Ask the owner: same build (fast, nothing new for Apple to judge) or a new one (everything since is reviewed fresh).
+- **Read the whole state before promising a fix:** the 12 subscriptions' names and descriptions (iris, §12), the notes and description against the repo copy (hash both in-page, never print the notes), the demo accounts in the database.
+- A string returned from `javascript_tool` that looks like `key=value` is swallowed as "[BLOCKED: Cookie/query string data]": leave `=` out of what you return.
+
+### 3.1.2(c): what "clearly describe" took
+
+- Each plan's card lists BY NAME what it gives, above its price and buy button. Every line is a real gate in the code and exists in the build under review: a line for a feature only the website or a newer build has is the next rejection. Leave it off the phone's card until that build ships.
+- A plan with no extra tools says so ("The same tools as Free") and a counted allowance says what it counts ("5 AI prompts a month, such as a program import or a load report").
+- The same per-plan list goes in the description's plans paragraph and in the review notes. A test in the app's repo refuses "Every PRO tool" and "every tool" from then on.
+- **The subscriptions' App Store descriptions could not be changed**: read-only while the products sit in the submission. The way in is to remove each from the submission and add it back, which risks the submission for text Apple did not flag. Leave them; change them with the next version. Tell the owner they were not saved.
+
+### 2.1: the hardware video
+
+- **Filmed, not screen-recorded.** The owner's first try was a screen recording: clear screens, but no phone and no tag in shot, which is the thing Apple asks for. With one phone and no second camera: QuickTime Player on the Mac → File → New Movie Recording, hold the iPhone and the sticker in front of the Mac's camera. Send BOTH: the filmed clip as the proof, the screen recording as the readable view.
+- **What to show:** the build number (TestFlight's page for the app), where the feature is, writing a tag ("pairing": for passive stickers say plainly in the notes and the reply that there is no pairing), reading it back, the feature working, and the same with the app closed. Give the owner the list as taps and the exact words on screen, taken from the code of the build under review.
+- **Look at the video before attaching it** (`ffmpeg -vf "fps=1/4,scale=480:-1,tile=6x4"` makes a contact sheet to Read): it goes out under the owner's name.
+- **`file_upload` takes under 10 MB a call.** Shrink a copy, never the original: `ffmpeg -i in.mov -vf "scale=960:-2,fps=24" -c:v libx264 -b:v 370k -maxrate 420k -bufsize 840k -preset slow -pix_fmt yuv420p -an -movflags +faststart out.mp4` (3 minutes ≈ 9 MB). The screen recording at `scale=720:-2 -crf 26` was 7 MB.
+- **Where it goes:** version page → App Review Information → Attachment ("Choose File (Optional)", ONE file, the hidden input beside it), and the reply's Attach File (several, one per call). Apple's text asks for a link; attachments were used because nothing had to be hosted. Name the file in the notes ("Demo video: attached below (name.mp4)").
+- **A new video is needed only when the hardware screens change.** On the next version, check the attachment is still on the version page.
+
+### The version page while Rejected
+
+- Description, notes and the attachment are editable; the "Update Review" button replaces "Add for Review".
+- **Attach the file BEFORE setting any text.** The upload reloads the form and throws away unsaved textarea edits (it did: the notes and description went back to the old text and Save went grey).
+- Setting a textarea: the native `HTMLTextAreaElement` value setter, then `input` and `change` events; Save turns blue. After Save, reload and read the fields back as booleans.
+- **Keep the owner's password lines without reading them:** in-page, take the two `Password:` lines out of the current notes with a regex and put them into the new text in place of its placeholders; refuse if there are not exactly two or the result is over 4,000.
+- **The notes limit is 4,000 characters INCLUDING the real passwords** (11 characters more than the two placeholders that time). Keep the repo's `notes.txt` near 3,970 bytes at most.
+
+### The reply, then the resubmit
+
+1. **Do not send the reply before the fix is live.** It says the fix is live; a reviewer may look at once. Verify production first (the public page that shows the same text).
+2. While waiting, write the reply in the dialog, attach the files and press **Save Draft**: text and attachments are kept ("Continue Draft"). "Delete Draft" sits right beside "Continue Draft", and "Cancel Submission" just below: measure each button with `getBoundingClientRect` and click that point.
+3. Reply: 4,000 characters. Say per guideline what changed and where to see it, that it needs no new binary and how to refresh, that the stickers are not a paired accessory, each attached file by name, and the TestFlight number of the build in the video.
+4. After Reply, **Resubmit is still grey.** Version page → **Update Review** → "Newer Build Available" asks whether to submit this older build → **Submit** keeps it → the submission page opens with **Resubmit to App Review** blue.
+5. Count the items before pressing it. The list loads lazily (15 of 18 rows at first): scroll to the end and find the "iOS App x.y.z" row with its build under it.
+6. Press Resubmit, reload App Review, and report the status line: "x.y.z Waiting for Review", the time and the item count.
+
+### "Unable to Add for Review": App Compliance (new in late 2026)
+
+Update Review was refused with a red banner: proof of a Security Assessment and an AI-generated content declaration "in China mainland", each with "Go to App Compliance". General → App Compliance lists both as "Missing Info"; Add Info opens one Yes/No question each:
+
+- **Security Assessment:** "Does your app include features that require a security assessment in China mainland?" Apple's examples: end-to-end encrypted instant messaging, distribution of AI-generated content.
+- **AI Generated or Synthetic Content:** "Does your app offer AIGC services in China mainland?" Apple's examples: AI chatbots, AI image, video, voice or face generation.
+
+**These are legal statements: the owner answers, or tells the agent in so many words to.** Lay out the choices and what each rests on:
+
+- Take the app off sale in China mainland (Pricing and Availability), then No is plainly true. Fastest.
+- Keep China and make No true: the owner chose this. The server refuses every AI feature for a request whose country is `CN` (`x-vercel-ip-country`; the app's `lib/ai-region`) and the plan cards there name no AI. It goes by the network's country, so a VPN gets round it; say so.
+- A Yes needs Chinese filings (CAC, the security platform) the owner will not have.
+- Say what you cannot judge: whether a public feed with comments and video needs an assessment is not answered by Apple's two examples.
+
+Clicking it: the radios are real inputs, `[...dialog.querySelectorAll('input[type=radio]')].find(r => r.value === 'NO').click()`; a spinner runs for a few seconds before Save enables; press Save; **read the table again after a reload**. One of the two did not save the first time (a click that landed while the window had changed height): the row must read "Active" with today's date. A window that changes height moves every coordinate, so measure before each click.
+
+### Around it
+
+- **The fix was cut from `origin/master`, not local master**, because the two had diverged with another session's conflicting work: a one-commit branch pushed as `git push origin <branch>:master` deploys the fix without waiting for the merge. Merge the rest afterwards.
+- **`git push` was refused by the permission classifier twice, even after the owner's yes**, and went through at other times. When it is refused, give the owner the exact line to type with `!` and carry on with what does not need it.
+- The owner asked "do I film this every time": no, only when the hardware screens change.
+- Still open after this rejection: the subscriptions' descriptions (above), and Athlete PRO monthly and yearly on different group levels.
