@@ -22,6 +22,12 @@ Applies to every project of mine.
   push or anything else that rewrites history already pushed, and before pushing anything that
   could hold private notes, footage or credentials.
 
+## Starting a project
+
+When I start a new project, or you work in a repo with no CLAUDE.md, follow the `/newproject`
+skill before writing features: free-tier limits looked up and guarded, and a code map. It
+leaves its result in the project's own CLAUDE.md, so later sessions never need the skill.
+
 ## Rules live in the linter, not in instruction files
 
 Applies to every project of mine you continue.
