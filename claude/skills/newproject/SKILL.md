@@ -1,138 +1,153 @@
 ---
 name: newproject
-description: Start a new project safely. Look up the stack's free-tier limits, make overage impossible, guard them with tests and CI, set up a code map, give an app a one-command release to App Store Connect, and copy the result into the project's CLAUDE.md. Use when starting a project, the first session in a repo with no CLAUDE.md, or when invoked as /newproject.
+description: Start a new project on a sound footing - a version and changelog, free-tier limits looked up and guarded so nothing ever bills, a code map, and for an app a one-command release to App Store Connect - all written into the project's own CLAUDE.md. Use when starting a project, in the first session in a repo with no CLAUDE.md, or when invoked as /newproject.
 ---
 
 # Starting a project
 
-Run this once, at the start. Everything it produces goes into the project itself: the CLAUDE.md
-sections, tests, CI jobs and docs. After that the project stands on its own and never needs this
-skill. Do the steps in order, and say at the end which ones you could not do.
+Run this once, before the first feature. Everything it sets up lives in the project: files,
+tests, CI jobs and a few sections of its CLAUDE.md. Afterwards the project stands on its own,
+and no later session needs this skill. Work through the steps in order. At the end, say which
+ones you could not finish and why.
 
-## 1. List every service the project will touch
+## 1. Map what the project touches
 
-Hosting, database, storage, auth, email, CI, app stores, third-party APIs. Include the ones that
-look free, such as GitHub Actions on a private repo. Read the config files, not just the README:
-`wrangler.jsonc`, `vercel.json`, `netlify.toml`, `firebase.json`, `supabase/config.toml`,
-`fly.toml`, `render.yaml`, `.github/workflows/`.
+List every service it uses or will use: hosting, database, storage, auth, email, CI, app stores
+and third-party APIs. Include the ones that look free, such as GitHub Actions on a private repo.
+Read the config files as well as the README: `wrangler.jsonc`, `vercel.json`, `netlify.toml`,
+`firebase.json`, `supabase/config.toml`, `fly.toml`, `render.yaml`, `.github/workflows/`.
 
-## 2. Look up each free limit on the provider's own page, today
+## 2. Give it a version and a changelog
 
-Limits change, so never fill them in from memory. Read the official page and note the date you
-read it. Start here:
+Every project gets both, from the first commit:
 
-| Provider                 | Where the limits are                                                                                  |
-| ------------------------ | ----------------------------------------------------------------------------------------------------- |
-| Cloudflare Workers       | developers.cloudflare.com/workers/platform/limits and /workers/platform/pricing                        |
-| Cloudflare D1            | developers.cloudflare.com/d1/platform/pricing and /d1/platform/limits                                  |
-| Cloudflare static assets | developers.cloudflare.com/workers/static-assets/billing-and-limitations                                |
-| Cloudflare R2, Pages     | developers.cloudflare.com/r2/pricing, /pages/platform/limits                                           |
+- **`VERSION`** at the root: one line, `x.y.z`, starting at `0.1.0` (or `1.0.0` for something
+  already in use).
+- **`CHANGELOG.md`**: newest first, one `## [x.y.z] - YYYY-MM-DD` entry per version, grouped under
+  `### Added`, `### Changed` and `### Removed`, written for the people who use the thing.
+  The first entry says what exists today.
+- **One version everywhere**: wherever else a version is written (`package.json`, `Cargo.toml`,
+  the Xcode project's `MARKETING_VERSION`), a sync command copies `VERSION` into it, and a test
+  fails when any copy differs or the changelog has no entry for `VERSION`.
+
+The `/commit` skill bumps `VERSION` and adds the changelog entry with each change people can notice.
+
+## 3. Free limits: read them today
+
+Limits change, so never fill them in from memory. Read each provider's own page and note the
+date you read it:
+
+| Provider                 | Where the limits are                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------- |
+| Cloudflare Workers       | developers.cloudflare.com/workers/platform/limits and /workers/platform/pricing                       |
+| Cloudflare D1            | developers.cloudflare.com/d1/platform/pricing and /d1/platform/limits                                 |
+| Cloudflare static assets | developers.cloudflare.com/workers/static-assets/billing-and-limitations                               |
+| Cloudflare R2, Pages     | developers.cloudflare.com/r2/pricing and /pages/platform/limits                                       |
 | GitHub Actions           | docs.github.com/en/billing/concepts/product-billing/github-actions and /billing/reference/product-usage-included |
-| Vercel                   | vercel.com/docs/plans/hobby, vercel.com/docs/limits                                                    |
-| Netlify                  | docs.netlify.com, "credit-based pricing plans"                                                         |
-| Supabase                 | supabase.com/docs/guides/platform/billing-on-supabase, /free-project-pausing                           |
-| Firebase                 | firebase.google.com/pricing                                                                            |
-| Neon                     | neon.com/docs/introduction/plans                                                                       |
-| Render                   | render.com/docs/free                                                                                   |
-| Railway, Fly.io          | docs.railway.com/reference/pricing/free-trial, docs.fly.io/about/pricing                               |
-| Turso, Upstash           | turso.tech/pricing, upstash.com/docs/redis/overall/pricing                                             |
-| Expo EAS, TestFlight     | expo.dev/pricing, developer.apple.com TestFlight overview                                              |
+| Vercel                   | vercel.com/docs/plans/hobby and vercel.com/docs/limits                                                |
+| Netlify                  | docs.netlify.com, "credit-based pricing plans"                                                        |
+| Supabase                 | supabase.com/docs/guides/platform/billing-on-supabase and /free-project-pausing                       |
+| Firebase                 | firebase.google.com/pricing                                                                           |
+| Neon                     | neon.com/docs/introduction/plans                                                                      |
+| Render                   | render.com/docs/free                                                                                  |
+| Railway, Fly.io          | docs.railway.com/reference/pricing/free-trial and docs.fly.io/about/pricing                           |
+| Turso, Upstash           | turso.tech/pricing and upstash.com/docs/redis/overall/pricing                                         |
+| Expo EAS, TestFlight     | expo.dev/pricing and Apple's TestFlight overview                                                     |
 
-For each limit, write down three things: the number, when it resets, and **what happens when it
-is reached**. That last one decides how much protection it needs. Something that stops or pauses
-is an outage. Something that bills automatically is the real danger.
+For each limit, write down the number, when it resets, and what happens when it is reached. The
+last one decides how much protection it needs: a stop or a pause is an outage, but an automatic
+charge is the real danger.
 
-## 3. Make overage impossible, not just unlikely
+## 4. Free limits: make going over stop, never bill
 
-Choose the setting that turns going over into a stop rather than a bill, and write it into
-CLAUDE.md as a rule.
+Pick the setting that turns going over into a stop. Then record it in CLAUDE.md as a rule.
 
-- Cloudflare: stay on Workers Free, where Workers, D1 and KV stop at the limit instead of billing.
-  Adding R2 starts a subscription that bills overage on its own. Leave out `run_worker_first`, so
-  static files stay free.
-- GitHub: with no card on the account, Actions stops at the included allowance. With a card, set
-  an Actions budget of $0 with "Stop usage when budget limit is reached".
-- Firebase: stay on Spark. Linking a billing account switches the project to Blaze, where alerts
+- **Cloudflare:** stay on Workers Free, where Workers, D1 and KV stop at the limit. R2 starts a
+  subscription that bills overage by itself. Leave out `run_worker_first`, so static files stay free.
+- **GitHub:** with no card on the account, Actions stops at the included allowance. With a card,
+  set an Actions budget of $0 with "Stop usage when budget limit is reached".
+- **Firebase:** stay on Spark. Linking a billing account moves the project to Blaze, where alerts
   do not cap charges.
-- Upstash: adding a card moves every free database to pay-as-you-go.
-- Render: a payment method on the workspace makes bandwidth and build minutes billable.
-- Supabase, Netlify, Vercel Hobby, Neon, Turso: the free plans pause or block instead of billing.
-  Watch for the pause itself: Supabase pauses after 7 quiet days; Render deletes free Postgres
-  after 30.
-- Fly.io and Railway: no spending cap found. Stay inside the monthly credit.
+- **Upstash:** adding a card moves every free database to pay-as-you-go.
+- **Render:** a payment method on the workspace makes bandwidth and build minutes billable, and
+  free Postgres is deleted after 30 days.
+- **Supabase, Netlify, Vercel Hobby, Neon, Turso:** the free plans pause or block rather than
+  bill. Plan for the pause: Supabase pauses a project after 7 quiet days.
+- **Fly.io, Railway:** no spending cap, so stay inside the monthly credit.
 
-Never add a payment method or a paid add-on for the user. Ask first.
+Never add a payment method or a paid add-on yourself; ask the owner.
 
-## 4. Guard the limits with tools, not prose
+## 5. Free limits: guard them with tools
 
-- **A config test** that reads the deploy config and fails on anything outside the free plan.
-  Allowlist the keys you checked, so a new key fails until someone looks up its limit. The
-  failure message says what to do instead.
-- **A scheduled usage check** (a daily CI job) that reads the provider's usage figures and fails
-  at half of any limit, so the provider emails a warning long before the stop. Use the CLI's
-  JSON output where it has one, such as `wrangler d1 info <db> --json`.
-- **CI jobs time out** (`timeout-minutes`) and share a concurrency group, so a stuck run cannot
-  spend the minutes.
+- **A config test** reads the deploy config and fails on anything outside the free plan. It
+  allowlists the keys already checked, so a new key fails until someone looks up its limit, and
+  its message says what to do.
+- **A daily usage check** in CI reads the provider's usage figures and fails at half of any
+  limit, so GitHub emails a warning long before the stop. Use the CLI's JSON output where there is
+  one, such as `wrangler d1 info <db> --json`.
+- **CI jobs** have `timeout-minutes` and a concurrency group, so a stuck run cannot spend the
+  allowance. Generate any types the linter needs before linting. Pin the toolchain of any tool CI
+  builds, so CI and this Mac report the same problems.
 - **Code that grows with data:** index the queries that run on every request, rate-limit public
-  endpoints, and batch writes. Name the code path most likely to hit a limit under "Watch for".
+  endpoints and batch writes. Name the code path most likely to reach a limit as "Watch for".
 
-## 5. Set up a code map
+## 6. Draw a code map
 
-- `docs/ARCHITECTURE.md`: a hand-written Mermaid diagram of how the pieces connect (front ends,
-  server, database, outside services, deploy), plus a "where things live" table. GitHub draws
-  Mermaid in Markdown.
-- `docs/code-map.md`: an import graph generated from the code, never drawn by hand. Add a script
-  that regenerates it, and a CI step that fails when it is stale.
-  - TypeScript, JavaScript, Svelte, Vue: **dependency-cruiser**. Use `-T mermaid` and `--collapse`
-    to group by folder. The same config holds import rules for lint, such as "browser code may
-    not import server code".
+- **`docs/ARCHITECTURE.md`**: a hand-written Mermaid diagram of how the pieces connect (front
+  ends, server, database, outside services, deploy) and a "where things live" table. GitHub draws
+  Mermaid inside Markdown.
+- **`docs/code-map.md`**: the import graph, generated from the code and never drawn by hand. A
+  script regenerates it, and CI fails when it is stale.
+  - TypeScript, JavaScript, Svelte, Vue: **dependency-cruiser** with `-T mermaid` and
+    `--collapse` to group by folder. Its config also holds import rules for lint, such as
+    "browser code may not import server code".
   - Python: **pydeps** for the graph, **import-linter** for the rules.
   - Rust: **cargo-modules** (`cargo modules dependencies`).
   - Go: `go mod graph`, or **goda** for packages.
-  - Swift and Kotlin apps: nothing reliable; keep them in the ARCHITECTURE.md diagram.
+  - Swift and Kotlin: no reliable generator, so draw them in `ARCHITECTURE.md`.
 
-## 6. If it is an app, give it a one-command release to App Store Connect
+## 7. Apps: release to App Store Connect in one command
 
-Set this up before the first feature, so every release goes the same way. Build these:
+Set this up before the first feature, so every release goes the same way:
 
-- **`VERSION`** at the root holds the marketing version, and a sync command writes it into
-  `MARKETING_VERSION` (and `package.json` if there is one). Keep a `CHANGELOG.md` entry per version.
 - **`ios/ExportOptions.plist`**, committed: `method` `app-store-connect`, `destination` `upload`,
-  `signingStyle` `automatic`, `teamID`, `uploadSymbols` true. It holds no secret. The upload
-  signs in through the Apple ID in Xcode, so no App Store Connect key goes in the repo.
-- **A release command** that stops at the first failure and does, in order:
-  1. Refuse uncommitted changes, and a `VERSION` that is out of sync.
-  2. If the app talks to a backend, refuse until production already serves this version (for
-     example, its changelog page names it). Otherwise the binary calls routes that do not exist
-     yet.
-  3. Bump `CURRENT_PROJECT_VERSION` on every target. App Store Connect rejects a reused build
-     number.
-  4. Run the tests on a simulator, then
-     `xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates`,
-     then `xcodebuild -exportArchive -exportOptionsPlist ios/ExportOptions.plist -allowProvisioningUpdates`,
+  `signingStyle` `automatic`, `teamID`, `uploadSymbols` true. It holds no secret: the upload
+  signs in with the Apple ID in Xcode, so no App Store Connect key goes in the repo.
+- **A public `/version` route** on the backend, if there is one, returning the deployed `VERSION`.
+- **A release command** that stops at the first failure:
+  1. Refuse uncommitted changes, a branch other than the main one, and a `VERSION` out of sync.
+  2. Refuse until production's `/version` returns this `VERSION`, so the binary never calls
+     routes that are not deployed yet.
+  3. Bump `CURRENT_PROJECT_VERSION` on every target; App Store Connect rejects a reused number.
+  4. Run the tests on a simulator (or build for one, if there is no test target), then
+     `xcodebuild archive -configuration Release -destination 'generic/platform=iOS' -allowProvisioningUpdates`
+     and `xcodebuild -exportArchive -exportOptionsPlist ios/ExportOptions.plist -allowProvisioningUpdates`,
      which uploads it.
-  5. Commit the bump. If anything after the bump fails, put the build number back.
+  5. Commit the bump. If anything after the bump fails, put the number back.
 
-  Send the full xcodebuild output to a log file and print only a summary.
-- **A read-only release check**: the branch, a clean tree, `VERSION` synced, a changelog entry,
-  production on this version, and the listing copy present. It exits non-zero on a blocker and
-  changes nothing.
-- **A `./run` menu** at the root with `check` and `release`, so a release is one command whoever
-  runs it.
-- **`docs/app-store.md`**: the bundle id, Apple ID, team, the App Review sign-in (accounts named,
-  password never in the repo), the screenshot recipe, a real-device checklist, and the release
-  steps.
+  Send xcodebuild's full output to a log file and print only a summary.
+- **A release check** that runs the same refusals without changing anything and lists every
+  blocker with what to do about it.
+- **`./run`** at the root with `sync`, `check` and `release`, so a release is one command.
+- **`docs/app-store.md`**: the bundle id, Apple ID and team, who receives builds (TestFlight
+  internal testers need no review), the App Review sign-in for a public release (accounts named,
+  passwords never in the repo), a real-device checklist, and the release steps.
 
-Then run the check and do one TestFlight upload, to see the whole path work. The App Store
-Connect pages themselves (the app record, prices, privacy label, the version page) are the
-`/app-store-connect` skill. Only the owner presses Submit for Review, and only the owner gives
-any password.
+The App Store Connect pages (the app record, prices, privacy label, the version page) are the
+`/app-store-connect` skill. Only the owner creates the app record, presses Submit for Review or
+gives a password.
 
-## 7. Copy the result into the project's CLAUDE.md
+## 8. Write it into the project's CLAUDE.md
 
-Paste this block, with the real numbers, the date you read them, and the paths of the guards:
+Add these sections, with the real numbers, the date you read them and the real paths. Leave out
+Release if it is not an app.
 
 ```markdown
+## Version
+
+`VERSION` is the product's version and `CHANGELOG.md` says what changed in each. <test> keeps
+every other copy in step; <sync command> copies it.
+
 ## Free limits (checked YYYY-MM-DD)
 
 Everything runs on free plans that stop at their limits instead of billing. Never add a payment
@@ -145,18 +160,22 @@ method or a paid add-on without asking.
 Sources: <official pages>.
 
 Guards: <config test> refuses paid settings; <usage workflow> fails daily at half of any limit;
-CI jobs time out at <n> minutes. Watch for: <the code path most likely to hit a limit>.
+CI jobs time out at <n> minutes. Watch for: <the code path most likely to reach a limit>.
 
 ## Code map
 
 `docs/ARCHITECTURE.md` shows how the pieces connect; update it when one changes.
-`docs/code-map.md` is generated by `<command>`; CI fails if it is stale.
+`docs/code-map.md` is generated by <command>; CI fails when it is stale.
 
-## Release (apps)
+## Release
 
-`./run check` before a submission; `./run release` uploads to TestFlight (needs production on
-`VERSION` first). Identifiers, review fields and the device checklist are in `docs/app-store.md`.
+`./run check` lists what blocks a release; `./run release` uploads to TestFlight once production
+serves `VERSION`. Identifiers, the steps and the device checklist are in `docs/app-store.md`.
 ```
 
-Then run the project's checks once, start the usage workflow by hand to see it pass, and say
-which limits you could not confirm on an official page.
+## 9. See it all work
+
+Run the project's checks. Start the usage workflow by hand and see it pass. For an app, push,
+wait for production to serve `VERSION`, run `./run check` until it is clean, and do one
+TestFlight upload once the owner has created the app record. Then report what is in place,
+which limits you could not confirm on an official page, and what is left for the owner.
