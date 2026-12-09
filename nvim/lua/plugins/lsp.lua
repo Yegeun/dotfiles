@@ -12,7 +12,14 @@ return {
     dependencies = { "williamboman/mason.nvim" },
     config = function()
       require("mason-lspconfig").setup({
-        automatic_installation = true,
+        -- Every server enabled below except rust_analyzer, which rustup provides.
+        ensure_installed = {
+          "lua_ls",
+          "pyright",
+          "ts_ls",
+          "gopls",
+          "ruby_lsp",
+        },
       })
     end
   },
