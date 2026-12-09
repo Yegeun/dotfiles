@@ -1,6 +1,6 @@
 ---
 name: newproject
-description: Start a new project on a sound footing - a version and changelog, free-tier limits looked up and guarded so nothing ever bills, a code map, and for an app a one-command release to App Store Connect - all written into the project's own CLAUDE.md. Use when starting a project, in the first session in a repo with no CLAUDE.md, or when invoked as /newproject.
+description: Start a new project on a sound footing - a version and changelog, free-tier limits looked up and guarded so nothing ever bills, a code map, for a website an address for every tab and view, and for an app a one-command release to App Store Connect - all written into the project's own CLAUDE.md. Use when starting a project, in the first session in a repo with no CLAUDE.md, or when invoked as /newproject.
 ---
 
 # Starting a project
@@ -106,7 +106,31 @@ Never add a payment method or a paid add-on yourself; ask the owner.
   - Go: `go mod graph`, or **goda** for packages.
   - Swift and Kotlin: no reliable generator, so draw them in `ARCHITECTURE.md`.
 
-## 7. Apps: release to App Store Connect in one command
+## 7. Websites: every tab and view has an address
+
+Set this up before the first screen, so nothing is ever only in a component's memory. Whatever
+someone can switch to (a tab, a sub-view, a sort order, a filter, a chosen year or item) shows in
+the address, so it can be bookmarked, sent to someone, and come back to with the back button.
+
+- **Things go in the path, choices in the query:** `/live/53` is a station;
+  `/live?view=gyms&order=price` is two choices on one page. The first choice is the plain
+  address, and a value that does not exist opens the first choice instead of an error.
+- **A tab is a link, not a button:** an `<a>` inside a `<nav>`, marked with `aria-current`. The
+  open tab is read from the address, never kept in component state.
+- **One helper, with tests,** reads the open tab from the address and builds each tab's link,
+  keeping every other choice already in the address. Test that each link opens its own tab.
+- **Switching a tab replaces the history entry and keeps the scroll position,** so back leaves
+  the page instead of replaying every tab. In SvelteKit 3 that is `data-sveltekit-replacestate`
+  with `data-sveltekit-reset="false"` (`noscroll` and `keepfocus` are gone).
+- **Saving a form leaves the address alone.** SvelteKit 3's `use:enhance` moves to the form's
+  own address after a save, which drops the query: call `update({ navigate: false })` in the one
+  shared submit handler.
+- **A lint rule keeps it so,** with a message that says what to do instead: for Svelte,
+  `no-restricted-syntax` refusing a `<button>` inside a `<nav>`, and the tab bar's class on
+  anything but a `<nav>`. Nothing about this goes into CLAUDE.md.
+- **A phone app has no addresses.** Keep its tabs as they are, and say so in the commit.
+
+## 8. Apps: release to App Store Connect in one command
 
 Set this up before the first feature, so every release goes the same way:
 
@@ -137,7 +161,7 @@ The App Store Connect pages (the app record, prices, privacy label, the version 
 `/app-store-connect` skill. Only the owner creates the app record, presses Submit for Review or
 gives a password.
 
-## 8. Write it into the project's CLAUDE.md
+## 9. Write it into the project's CLAUDE.md
 
 Add these sections, with the real numbers, the date you read them and the real paths. Leave out
 Release if it is not an app.
@@ -173,9 +197,10 @@ CI jobs time out at <n> minutes. Watch for: <the code path most likely to reach 
 serves `VERSION`. Identifiers, the steps and the device checklist are in `docs/app-store.md`.
 ```
 
-## 9. See it all work
+## 10. See it all work
 
-Run the project's checks. Start the usage workflow by hand and see it pass. For an app, push,
+Run the project's checks. Start the usage workflow by hand and see it pass. For a website, open
+a tab's address in a new window and see that tab open. For an app, push,
 wait for production to serve `VERSION`, run `./run check` until it is clean, and do one
 TestFlight upload once the owner has created the app record. Then report what is in place,
 which limits you could not confirm on an official page, and what is left for the owner.
